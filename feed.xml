@@ -1,4 +1,47 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="3.9.2">Jekyll</generator><link href="https://blog.meshcore.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://blog.meshcore.io/" rel="alternate" type="text/html" /><updated>2026-11-26T04:34:19+00:00</updated><id>https://blog.meshcore.io/feed.xml</id><title type="html">MeshCore Blog</title><subtitle>Posts from the MeshCore Developers</subtitle><entry><title type="html">Motion Sensor Magic</title><link href="https://blog.meshcore.io/2026/11/26/motions-sensors" rel="alternate" type="text/html" title="Motion Sensor Magic" /><published>2026-11-26T00:00:00+00:00</published><updated>2026-11-26T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/11/26/motions-sensors</id><content type="html" xml:base="https://blog.meshcore.io/2026/11/26/motions-sensors">&lt;p&gt;I recently did some experiments with 24GHz human presence sensors and MeshCore. You can buy these sensors cheaply from AliExpress (just search for ‘LD2410S’).&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="3.9.2">Jekyll</generator><link href="https://blog.meshcore.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://blog.meshcore.io/" rel="alternate" type="text/html" /><updated>2026-12-03T10:15:36+00:00</updated><id>https://blog.meshcore.io/feed.xml</id><title type="html">MeshCore Blog</title><subtitle>Posts from the MeshCore Developers</subtitle><entry><title type="html">Release v1.19.0</title><link href="https://blog.meshcore.io/2026/12/03/release-1-19-0" rel="alternate" type="text/html" title="Release v1.19.0" /><published>2026-12-03T00:00:00+00:00</published><updated>2026-12-03T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/12/03/release-1-19-0</id><content type="html" xml:base="https://blog.meshcore.io/2026/12/03/release-1-19-0">&lt;p&gt;&lt;img src=&quot;/assets/images/firmware_release.jpg&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+
+&lt;h2 id=&quot;download&quot;&gt;Download&lt;/h2&gt;
+
+&lt;p&gt;Latest firmwares are in the &lt;a href=&quot;https://flasher.meshcore.io/&quot;&gt;flasher.meshcore.io&lt;/a&gt;&lt;/p&gt;
+
+&lt;h2 id=&quot;change-log&quot;&gt;Change Log&lt;/h2&gt;
+
+&lt;h3 id=&quot;new-features&quot;&gt;New Features&lt;/h3&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3931&quot;&gt;#3931&lt;/a&gt; companion ui: lock joystick with a menu double-click&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3936&quot;&gt;#3936&lt;/a&gt; Telemetry subscribe can now track GPS movement&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/4014&quot;&gt;#4014&lt;/a&gt; Add a ‘ro.password’ for repeaters and sensors&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3 id=&quot;enhancements&quot;&gt;Enhancements&lt;/h3&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3929&quot;&gt;#3929&lt;/a&gt; thinknode M1: Enable the GPS on the USB companion&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3966&quot;&gt;#3966&lt;/a&gt; Companion UI: add compact 128x64 clock/date layout, RTC guard, and e-ink minute refresh&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3972&quot;&gt;#3972&lt;/a&gt; GpsGuard: range-check the GPS date and time for both NMEA and RAK12500&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3 id=&quot;new-device-support&quot;&gt;New device support&lt;/h3&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3677&quot;&gt;#3677&lt;/a&gt; Waveshare ESP32-C3 Zero support&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3803&quot;&gt;#3803&lt;/a&gt; Heltec MeshPocket V2&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3 id=&quot;bug-fixes-and-other&quot;&gt;Bug fixes and Other&lt;/h3&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3726&quot;&gt;#3726&lt;/a&gt;  Fix USB serial issue on Xiao ESP32-S3 Wio&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3903&quot;&gt;#3903&lt;/a&gt;  ACK flood path re-try fix&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3835&quot;&gt;#3835&lt;/a&gt;  heltec T096: enable the 0x8B5 register patch&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3926&quot;&gt;#3926&lt;/a&gt;  thinknode M6: Free the I2C bus before probing the RTC&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3912&quot;&gt;#3912&lt;/a&gt;  Hide coordinates until GPS has a fix&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3950&quot;&gt;#3950&lt;/a&gt;  Fix admin being overwritten when the client ACL is full of admins&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3945&quot;&gt;#3945&lt;/a&gt;  Terminate contact names&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3914&quot;&gt;#3914&lt;/a&gt;  UI fix when no adverts or sensor readings&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3974&quot;&gt;#3974&lt;/a&gt;  Sensor CLI: extra ‘io’ command checks&lt;/li&gt;
+&lt;/ul&gt;</content><author><name>admin</name></author><category term="Announcements" /><category term="Firmware" /><category term="Release" /><summary type="html">Download Latest firmwares are in the flasher.meshcore.io Change Log New Features #3931 companion ui: lock joystick with a menu double-click #3936 Telemetry subscribe can now track GPS movement #4014 Add a ‘ro.password’ for repeaters and sensors Enhancements #3929 thinknode M1: Enable the GPS on the USB companion #3966 Companion UI: add compact 128x64 clock/date layout, RTC guard, and e-ink minute refresh #3972 GpsGuard: range-check the GPS date and time for both NMEA and RAK12500 New device support #3677 Waveshare ESP32-C3 Zero support #3803 Heltec MeshPocket V2 Bug fixes and Other #3726 Fix USB serial issue on Xiao ESP32-S3 Wio #3903 ACK flood path re-try fix #3835 heltec T096: enable the 0x8B5 register patch #3926 thinknode M6: Free the I2C bus before probing the RTC #3912 Hide coordinates until GPS has a fix #3950 Fix admin being overwritten when the client ACL is full of admins #3945 Terminate contact names #3914 UI fix when no adverts or sensor readings #3974 Sensor CLI: extra ‘io’ command checks</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Motion Sensor Magic</title><link href="https://blog.meshcore.io/2026/11/26/motions-sensors" rel="alternate" type="text/html" title="Motion Sensor Magic" /><published>2026-11-26T00:00:00+00:00</published><updated>2026-11-26T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/11/26/motions-sensors</id><content type="html" xml:base="https://blog.meshcore.io/2026/11/26/motions-sensors">&lt;p&gt;I recently did some experiments with 24GHz human presence sensors and MeshCore. You can buy these sensors cheaply from AliExpress (just search for ‘LD2410S’).&lt;/p&gt;
 
 &lt;h2 id=&quot;the-wiring&quot;&gt;The Wiring&lt;/h2&gt;
 
@@ -1232,43 +1275,4 @@ in case some people need to revert to old firmware.&lt;/p&gt;
 &lt;p&gt;With &lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3049&quot;&gt;#3049&lt;/a&gt; Liam has paved
 the way for companions to support multiple serial interfaces, eg. BLE + USB. Up to 4
 can now be supported. There are no official multi-interface companion builds &lt;em&gt;yet&lt;/em&gt;, 
-but all the ‘plumbing’ for this is now there.&lt;/p&gt;</content><author><name>admin</name></author><category term="Announcements" /><category term="Firmware" /><category term="Release" /><summary type="html"></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Thank You</title><link href="https://blog.meshcore.io/2026/07/28/thankyou" rel="alternate" type="text/html" title="Thank You" /><published>2026-07-28T00:00:00+00:00</published><updated>2026-07-28T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/07/28/thankyou</id><content type="html" xml:base="https://blog.meshcore.io/2026/07/28/thankyou">&lt;p&gt;The &lt;a href=&quot;https://givealittle.co.nz/cause/help-us-save-meshcore&quot;&gt;GiveALittle fundraiser&lt;/a&gt; is now closed, and the results, even after the first 12 hours, were
-overwhelming!&lt;/p&gt;
-
-&lt;p&gt;&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/07/28/goal-reached.png&quot; /&gt;&lt;/p&gt;
-
-&lt;p&gt;We were all blown away by the response, and it has been great to know that the community has our back.
-There we some remarkable donations by individuals, in the thousands of dollars, but even more modest ones
-that were clearly by &lt;em&gt;battlers&lt;/em&gt; not exactly well off. We also had some of the manufacturers get in touch
-and insisted on being anonymous donors. All of it much appreciated.&lt;/p&gt;
-
-&lt;p&gt;Your comments and wishes were very encouraging. Here’s a sample:&lt;/p&gt;
-
-&lt;p&gt;&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/07/28/c1.png&quot; /&gt;
-&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/07/28/c2.png&quot; /&gt;
-&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/07/28/c3.png&quot; /&gt;
-&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/07/28/c4.png&quot; /&gt;
-&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/07/28/c5.png&quot; /&gt;&lt;/p&gt;
-
-&lt;p&gt;There have also been many new &lt;a href=&quot;https://github.com/sponsors/meshcore-dev/&quot;&gt;Github sponsor&lt;/a&gt; supporters, and this is equally appreciated.&lt;/p&gt;
-
-&lt;h2 id=&quot;current-status&quot;&gt;Current Status&lt;/h2&gt;
-
-&lt;p&gt;So, the UK lawyer has now officially submitted the opposition, and the trademark
-is now in &lt;em&gt;opposed&lt;/em&gt; status. We don’t have any definite dates yet, but essentially
-it’s a waiting game now.&lt;/p&gt;
-
-&lt;p&gt;Hopefully there is more than enough evidence presented to determine a ruling, but
-the law is difficult to understand, and nothing is really guaranteed.&lt;/p&gt;
-
-&lt;h2 id=&quot;onwards&quot;&gt;Onwards&lt;/h2&gt;
-
-&lt;p&gt;The uncertainty is still difficult to deal with at times, but overall we’re positive
-about the future, and there are many options still available. There are solid improvements
-coming in the v1.17.0 release, and many more long-term improvements we are busy with. So, the tech
-goes on regardless.&lt;/p&gt;
-
-&lt;p&gt;Once again, thank you all for your generosity and your ongoing commitment to
-the project.&lt;/p&gt;
-
-&lt;p&gt;&lt;em&gt;The MeshCore Team&lt;/em&gt;&lt;/p&gt;</content><author><name>admin</name></author><summary type="html">The GiveALittle fundraiser is now closed, and the results, even after the first 12 hours, were overwhelming!</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/2026/07/28/thankyou-icon.png" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/2026/07/28/thankyou-icon.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>
+but all the ‘plumbing’ for this is now there.&lt;/p&gt;</content><author><name>admin</name></author><category term="Announcements" /><category term="Firmware" /><category term="Release" /><summary type="html"></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>
