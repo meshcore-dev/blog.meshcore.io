@@ -1,0 +1,50 @@
+---
+layout: post
+date: 2026-12-03 12:00:00 +1200
+title: "Release v1.19.0"
+description: "What's new in release v1.19.0"
+image: "assets/images/firmware_release.jpg"
+author: admin
+categories:
+  - Announcements
+tags:
+  - Firmware
+  - Release
+---
+![](/assets/images/firmware_release.jpg)
+
+## Download
+
+Latest firmwares are in the [flasher.meshcore.io](https://flasher.meshcore.io/)
+
+## Change Log
+
+### New Features
+
+* [#3931](https://github.com/meshcore-dev/MeshCore/pull/3931) companion ui: lock joystick with a menu double-click
+* [#3936](https://github.com/meshcore-dev/MeshCore/pull/3936) Telemetry subscribe can now track GPS movement
+* [#4014](https://github.com/meshcore-dev/MeshCore/pull/4014) Add a 'ro.password' for repeaters and sensors
+
+### Enhancements
+
+* [#3929](https://github.com/meshcore-dev/MeshCore/pull/3929) thinknode M1: Enable the GPS on the USB companion
+* [#3966](https://github.com/meshcore-dev/MeshCore/pull/3966) Companion UI: add compact 128x64 clock/date layout, RTC guard, and e-ink minute refresh
+* [#3972](https://github.com/meshcore-dev/MeshCore/pull/3972) GpsGuard: range-check the GPS date and time for both NMEA and RAK12500
+
+### New device support
+
+* [#3677](https://github.com/meshcore-dev/MeshCore/pull/3677) Waveshare ESP32-C3 Zero support
+* [#3803](https://github.com/meshcore-dev/MeshCore/pull/3803) Heltec MeshPocket V2
+
+### Bug fixes and Other
+
+* [#3726](https://github.com/meshcore-dev/MeshCore/pull/3726)  Fix USB serial issue on Xiao ESP32-S3 Wio
+* [#3903](https://github.com/meshcore-dev/MeshCore/pull/3903)  ACK flood path re-try fix
+* [#3835](https://github.com/meshcore-dev/MeshCore/pull/3835)  heltec T096: enable the 0x8B5 register patch
+* [#3926](https://github.com/meshcore-dev/MeshCore/pull/3926)  thinknode M6: Free the I2C bus before probing the RTC
+* [#3912](https://github.com/meshcore-dev/MeshCore/pull/3912)  Hide coordinates until GPS has a fix
+* [#3950](https://github.com/meshcore-dev/MeshCore/pull/3950)  Fix admin being overwritten when the client ACL is full of admins
+* [#3945](https://github.com/meshcore-dev/MeshCore/pull/3945)  Terminate contact names
+* [#3914](https://github.com/meshcore-dev/MeshCore/pull/3914)  UI fix when no adverts or sensor readings
+* [#3974](https://github.com/meshcore-dev/MeshCore/pull/3974)  Sensor CLI: extra 'io' command checks
+
