@@ -13,8 +13,8 @@
 
   <!-- styles -->
   
-  <link rel="stylesheet" href="/assets/css/main.css?v=1796292936">
-  <link rel="stylesheet" href="/assets/css/syntax.css?v=1796292936">
+  <link rel="stylesheet" href="/assets/css/main.css?v=1796356606">
+  <link rel="stylesheet" href="/assets/css/syntax.css?v=1796356606">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 
   <!-- Primary Meta Tags -->
@@ -137,7 +137,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <div class="ml-1">1 minute read</div>
+            <div class="ml-1">4 minute read</div>
         </div>
         
 
@@ -155,6 +155,12 @@
 <h3 id="new-features">New Features</h3>
 
 <ul>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3892">#3892</a>: repeater telemetry push</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3770">#3770</a>: mDNS support for wifi companion discovery (enabled on htv4 only)</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3496">#3496</a> KISS modem: AGC, FEM gain and RX boosted gain control</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3785">#3875</a> Companion: set/get adc.multiplier CLI command</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3754">#3754</a> Allow the user to set a custom bluetooth name using the cli</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3815">#3815</a> CommonCLI: get/set loc to replace gps advert command</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3931">#3931</a> companion ui: lock joystick with a menu double-click</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3936">#3936</a> Telemetry subscribe can now track GPS movement</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/4014">#4014</a> Add a ‘ro.password’ for repeaters and sensors</li>
@@ -163,9 +169,29 @@
 <h3 id="enhancements">Enhancements</h3>
 
 <ul>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3627">#3627</a> WiFi added to T-Beam supreme</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3614">#3614</a> WiFi added to BLE variant of Heltec V4 TFT</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3651">#3651</a> RAK4631, auto-detect display type</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3680">#3680</a> ThinknodeM5: enable wifi in usb companion</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3509">#3509</a> ThinkNode M8 repeater/room server build: compile sensor helpers for all envs</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3682">#3682</a> Scope 0 rule</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3603">#3603</a> Add CLI command to toggle the buzzer for companions</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3739">#3739</a> Drop packets which don’t have a CRC</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3599">#3599</a> Add low-power white status LED for SenseCAP Solar P1 Pro</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3613">#3613</a> RAK4631: automatically sleep the onboard SX1262 when paired with a RAK13302</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3623">#3623</a> Add repeater environment for Wio Tracker L1 E-Ink</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3778">#3778</a> Support RAK16000 (INA219 at 0x41)</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3793">#3793</a> eink: some updates (busy loop + hibernate when screen off)</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3798">#3798</a> GPS_BAUD_PROBE_LIST as a build flag for any NmeaGpsDriver; enable on Station G2/G3</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3823">#3823</a> Limit the first periodic GPS acquisition after boot</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3844">#3844</a> rak4631: forward the first-fix limit and gps diag to the serial GPS</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3843">#3843</a> RAK I2C GPS: support time sync</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3929">#3929</a> thinknode M1: Enable the GPS on the USB companion</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3966">#3966</a> Companion UI: add compact 128x64 clock/date layout, RTC guard, and e-ink minute refresh</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3972">#3972</a> GpsGuard: range-check the GPS date and time for both NMEA and RAK12500</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3659">#3659</a>, <a href="https://github.com/meshcore-dev/MeshCore/pull/3687">#3687</a>, <a href="https://github.com/meshcore-dev/MeshCore/pull/3724">#3724</a>: eink display behaviour alignment</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3753">#3753</a>: common cli commands for GPS management, periodic gps mode, on demand gps</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3881">#3881</a>: ui task refactor</li>
 </ul>
 
 <h3 id="new-device-support">New device support</h3>
@@ -173,11 +199,35 @@
 <ul>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3677">#3677</a> Waveshare ESP32-C3 Zero support</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3803">#3803</a> Heltec MeshPocket V2</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3762">#3762</a> Nucleo-wl55</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3648">#3648</a> LilyGO T3 STM32</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3664">#3664</a> DFRobot LoRaWAN ESP32-S3</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3774">#3774</a> rp2350 support</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3032">#3032</a> Heltec RC52</li>
 </ul>
 
 <h3 id="bug-fixes-and-other">Bug fixes and Other</h3>
 
 <ul>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3610">#3610</a>  Companion: timezone offset now float</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3606">#3606</a> Remove BLE screen when no BLE for variant</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3643">#3643</a> Fix companion crash on a short CMD_SEND_CHANNEL_TXT_MSG frame</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3667">#3667</a> Fix broken KISS modem build on 6 ESP32-S3 platforms</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3617">#3617</a> Show quarter hour timezones in UI</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3639">#3639</a> Skip empty anon contact slots in peer/contact lookups (prevent null-key ECDH sink)</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3615">#3615</a> Fix unsigned conversion of negative TX power in CommonRadioPrefs</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3702">#3702</a> T-Echo: use GxEPD2_154_D67 e-ink driver</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3692">#3692</a> LR2021 hot frequency change fix</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3688">#3688</a> Saturate duplicate packet stats instead of wrapping</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3715">#3715</a> Init recv error counter</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3099">#3099</a> Fix M5Stack Unit C6L kiss_modem env missing USB CDC flags</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3637">#3637</a> Fix MeshTracker X1 kiss_modem build: inherit MicroNMEA in every environment</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3782">#3782</a> Fix null _serial dereference when contacts are overwritten during boot</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3725">#3725</a> Fix Generic_ESPNOW_* builds on boards without a LoRa radio</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3807">#3807</a> Fix stack-buffer overflow in CLI reply buffers</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3819">#3819</a> stop MicroNMEA reading past the NMEA buffer</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3845">#3845</a> gps: don’t let the settle time close a periodic window before the time sync</li>
+  <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3849">#3849</a> Fix CC310 Mutex Lock bug</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3726">#3726</a>  Fix USB serial issue on Xiao ESP32-S3 Wio</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3903">#3903</a>  ACK flood path re-try fix</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3835">#3835</a>  heltec T096: enable the 0x8B5 register patch</li>
@@ -187,6 +237,14 @@
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3945">#3945</a>  Terminate contact names</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3914">#3914</a>  UI fix when no adverts or sensor readings</li>
   <li><a href="https://github.com/meshcore-dev/MeshCore/pull/3974">#3974</a>  Sensor CLI: extra ‘io’ command checks</li>
+</ul>
+
+<h2 id="new-gps-cli-commands">New: GPS CLI commands</h2>
+
+<p>See these sections for reference on the new GPS CLI commands:</p>
+<ul>
+  <li>Repeater/Room server: <a href="https://docs.meshcore.io/cli_commands/#gps-when-gps-support-is-compiled-in">https://docs.meshcore.io/cli_commands/#gps-when-gps-support-is-compiled-in</a></li>
+  <li>Companion - <a href="https://docs.meshcore.io/companion_cli/#gps">https://docs.meshcore.io/companion_cli/#gps</a></li>
 </ul>
 
 
