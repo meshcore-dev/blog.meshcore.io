@@ -48,6 +48,11 @@ authors:
     name: "Seeed Studio"
     title: "Manufacturer"
     avatar: "assets/images/authors/seeedstudio.png"
+  kasvoton:
+    name: "kasvoton"
+    title: "developer"
+    avatar: "assets/images/authors/kasvoton.png"
+    donate_url: "https://buymeacoffee.com/kasvoton"
 
 # social links
 discord_url: "https://discord.gg/APQSQZNV7t"

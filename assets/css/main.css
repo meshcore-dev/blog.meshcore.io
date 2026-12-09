@@ -27,7 +27,7 @@
         opacity: 0.9;
     }
 
-    h1, h2 {
+    h1, h2, h3 {
         @apply text-black dark:text-white;
     }
 
@@ -53,6 +53,11 @@
     /* all h2 in a post */
     .post h2 {
         @apply text-lg font-bold;
+    }
+
+    /* all h3 in a post */
+    .post h3 {
+        @apply text-sm font-bold;
     }
 
     /* all links in a post */
