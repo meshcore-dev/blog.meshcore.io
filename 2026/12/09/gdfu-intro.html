@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head prefix="og:http://ogp.me/ns#">
+  
+  
+  
+  
+
+  <meta charset="UTF-8"/>
+  <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="alternate" type="application/atom+xml" title="MeshCore Blog" href="https://blog.meshcore.io/feed.xml"/>
+
+  <!-- styles -->
+  
+  <link rel="stylesheet" href="/assets/css/main.css?v=1796777222">
+  <link rel="stylesheet" href="/assets/css/syntax.css?v=1796777222">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Primary Meta Tags -->
+  <title>Introducing GDFU - MeshCore Blog</title>
+  <meta name="title" content="Introducing GDFU - MeshCore Blog">
+  <meta name="description" content="An intro to long-range OTA updates via GDFU.">
+
+  <!-- Favicons -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon/favicon-180x180.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon/favicon-32x32.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blog.meshcore.io/2026/12/09/gdfu-intro">
+  <meta property="og:title" content="Introducing GDFU - MeshCore Blog">
+  <meta property="og:description" content="An intro to long-range OTA updates via GDFU.">
+  <meta property="og:image" content="https://blog.meshcore.io/assets/images/2026/12/09/gdfu-hero.webp">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://blog.meshcore.io/2026/12/09/gdfu-intro">
+  <meta property="twitter:title" content="Introducing GDFU - MeshCore Blog">
+  <meta property="twitter:description" content="An intro to long-range OTA updates via GDFU.">
+  <meta property="twitter:image" content="https://blog.meshcore.io/assets/images/2026/12/09/gdfu-hero.webp">
+
+  <!-- social accounts -->
+  <link rel="me" href="https://mastodon.social/@meshcore"/>
+
+  <!-- theme -->
+  <script>
+
+    function prefersDarkTheme() {
+      return localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+
+    // set preferred theme (before page loads to avoid flicker)
+    if(prefersDarkTheme()){
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+  </script>
+
+</head>
+
+<body class="bg-theme">
+<div class="flex">
+  <div class="mx-auto w-full flex">
+    <div class="w-full">
+      <!-- navigation -->
+<nav class="print:hidden sticky top-0 z-50 bg-nav px-6 py-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+        <!-- logo -->
+        <a href="/">
+            <img src="/assets/images/meshcore.svg" alt="MeshCore" class="w-auto h-5">
+        </a>
+
+        <!-- links -->
+        <div class="hidden md:flex space-x-8 text-xs font-medium uppercase tracking-widest text-gray-400">
+            <a href="https://meshcore.io" class="hover:text-white transition">Home</a>
+            <a href="https://blog.meshcore.io" class="hover:text-white transition">Blog</a>
+            <a href="https://docs.meshcore.io" target="_blank" class="hover:text-white transition">Docs</a>
+            <a href="https://flasher.meshcore.io" target="_blank" class="hover:text-white transition">Flasher</a>
+            <a href="https://map.meshcore.io" target="_blank" class="hover:text-white transition">Map</a>
+            <a href="https://merch.meshcore.io" target="_blank" class="hover:text-white transition">Merch</a>
+        </div>
+
+        <!-- blog theme -->
+        <div class="flex space-x-2 print:hidden">
+
+            <button id="theme-toggle" type="button" class="text-gray-400 hover:text-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+                <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+
+            <a href="/feed.xml" class="text-orange-600 hover:text-orange-500 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 5c7.18 0 13 5.82 13 13M6 11a7 7 0 017 7m-6 0a1 1 0 11-2 0 1 1 0 012 0z" />
+                </svg>
+                <span class="hidden sm:block ml-2">Atom Feed</span>
+            </a>
+
+        </div>
+
+    </div>
+</nav>
+      <div class="max-w-3xl mx-auto p-6">
+    
+    <div class="flex items-center mb-4 font-medium">
+        <div class="mr-2">
+            <img class="w-11 h-11 rounded-full shadow border dark:border-gray-700" src="/assets/images/authors/kasvoton.png"/>
+        </div>
+        <div>
+            <h2 class="text-md font-semibold">kasvoton</h2>
+            <div class="text-sm text-gray-500 dark:text-gray-400">developer</div>
+        </div>
+    </div>
+    
+    <h2 class="text-2xl font-bold mb-1">Introducing GDFU</h2>
+    <div class="flex mb-4 items-center text-sm font-medium text-gray-500 dark:text-gray-400">
+
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z" />
+            </svg>
+            <div class="ml-1">December 09, 2026</div>
+        </div>
+
+        
+        <div class="mx-2">•</div>
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="ml-1">9 minute read</div>
+        </div>
+        
+
+    </div>
+
+    <div class="post mt-4">
+        <p><em>Updating hard-to-reach nRF52840-based MeshCore repeaters over a dedicated long-range radio link.</em></p>
+
+<p>As our MeshCore networks grow, our repeaters end up in harder places to reach. Mountain tops, rooftops, telecom towers and isolated solar-powered poles give great coverage. They’re much less fun when a new firmware version comes out.</p>
+
+<p>Bluetooth OTA updates already made life easier, and community projects like the <a href="https://blog.meshcore.io/2026/06/22/drone-ota">drone-based OTA updater</a> went further. Both still need a Bluetooth device fairly close to the repeater.</p>
+
+<p>So why rely on a tiny Bluetooth PCB antenna, often tucked inside the enclosure, when the repeater already has a sub-GHz radio wired to a good external antenna?</p>
+
+<p>GDFU grew out of that question.</p>
+
+<p>And it isn’t only about range. It’s about comfort too. If the repeater on your roof needs an update, you can now do it from the couch, with a beer in hand.</p>
+
+<h2 id="introducing-gdfu">Introducing GDFU</h2>
+
+<p>GDFU (GFSK Device Firmware Update) is an open-source project from the <a href="https://meshcore.pt">MeshCore Portugal</a> community. It brings long-range wireless firmware updates to nRF52840-based devices.</p>
+
+<p>The SX1262 radio in many MeshCore repeaters does more than LoRa. Instead of Bluetooth, GDFU uses this sub-GHz radio to receive the firmware with GFSK (Gaussian Frequency Shift Keying) modulation.</p>
+
+<p>You don’t need an internet connection or extra hardware inside the repeater, as long as its hardware is compatible. The firmware goes straight to the target repeater over a point-to-point radio link, without passing through the MeshCore network.</p>
+
+<h2 id="why-gfsk">Why GFSK?</h2>
+
+<p>LoRa already has great range, so why not send firmware over it?</p>
+
+<p>LoRa is built to move small payloads over long distances, even in poor radio conditions. That suits mesh traffic, where a message is a few dozen to a few hundred bytes.</p>
+
+<p>Firmware is different. A firmware image is hundreds of kilobytes, and sending it with typical MeshCore LoRa settings takes far longer and uses a lot of airtime.</p>
+
+<p>GFSK trades some distance for speed. It can’t match LoRa’s range or receiver sensitivity. In this use, though, it reaches much further than Bluetooth and runs much faster than the LoRa settings MeshCore usually uses.</p>
+
+<p>GDFU runs at 80 kbps. We don’t need to update a repeater from tens of kilometres away. We only need to get close enough that nobody has to climb up to it.</p>
+
+<p>GDFU also stays off the mesh channel. It runs on its own frequency, so a firmware transfer takes no airtime from MeshCore and adds no traffic to the mesh. With enough frequency separation, the rest of the network keeps working during a transfer. Only the repeater being updated goes offline while it’s in DFU mode.</p>
+
+<h2 id="three-pieces-of-the-puzzle">Three pieces of the puzzle</h2>
+
+<p>GDFU has three separate components:</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/09/three-components.jpeg" /></p>
+
+<h3 id="gdfu-bootloader"><em>GDFU bootloader</em></h3>
+
+<p>The GDFU bootloader is based on Huw Duddy’s (oltaco) <a href="https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX">OTAFIX project</a>, which builds on the Adafruit nRF52 bootloader. GDFU adds firmware reception over the SX1262 radio.</p>
+
+<p>In DFU mode, the repeater announces itself over the radio at regular intervals and waits for a GDFU proxy to start an update.</p>
+
+<p>The bootloader doesn’t depend on MeshCore, so it can still recover a repeater whose application firmware no longer works.</p>
+
+<h3 id="gdfu-proxy"><em>GDFU proxy</em></h3>
+
+<p>Phones don’t have a sub-GHz radio, so the proxy sits in between.</p>
+
+<p>The proxy is an ESP32 board with an SX1262 or SX1276 radio. Your phone connects to it over Bluetooth Low Energy (BLE), and the proxy talks to the repeater.</p>
+
+<p>The Heltec WiFi LoRa 32 V3 is a good place to start. It has everything the proxy needs, plus an OLED display that shows the progress of an update.</p>
+
+<p>Got one sitting unused in a drawer? Now it has a job.</p>
+
+<h3 id="gdfu---application"><em>GDFU - application</em></h3>
+
+<p>The GDFU application finds repeaters, configures the proxy, picks the firmware and shows the update’s progress.</p>
+
+<p>It runs on Android and iOS, so you don’t need a laptop or terminal commands to update a repeater.</p>
+
+<p>The full chain looks like this:</p>
+
+<p>Phone → Bluetooth → GDFU proxy → GFSK radio → repeater</p>
+
+<p>Bluetooth only has to reach from you to the proxy. The sub-GHz link covers the rest.</p>
+
+<h2 id="what-does-this-mean-in-practice">What does this mean in practice?</h2>
+
+<p>With good antennas, favourable terrain and clear line of sight, a sub-GHz GFSK link can reach several kilometres. For remote sites, that saves a lot of trips.</p>
+
+<ul>
+  <li><strong>Fewer site visits.</strong> Update a repeater from a nearby road, car park or any spot you can get to.</li>
+  <li><strong>No climbing, no opening enclosures.</strong> The waterproof installation stays sealed.</li>
+  <li><strong>Faster rollouts.</strong> Keeping remote repeaters up to date takes far less time.</li>
+  <li><strong>No extra mesh traffic.</strong> Transfers happen off the MeshCore channel.</li>
+  <li><strong>One proxy, many repeaters.</strong> A single portable proxy covers every compatible repeater you maintain.</li>
+  <li><strong>Remote recovery.</strong> A failed update or broken application firmware doesn’t automatically mean a site visit.</li>
+  <li><strong>Reliable transfers.</strong> CRC checks, acknowledgements, retransmissions and firmware validation catch transmission errors and recover from them.</li>
+</ul>
+
+<p>Reaching a repeater through MeshCore doesn’t mean you can reach it with GDFU. Terrain, antennas, transmit power and radio conditions all decide that.</p>
+
+<h2 id="how-to-set-up-and-use-gdfu">How to set up and use GDFU</h2>
+
+<p>This guide uses the Heltec T114 as the repeater and the Heltec WiFi LoRa 32 V3 as the proxy. We’ve tested both with GDFU on real hardware.</p>
+
+<h3 id="1-prepare-your-repeater"><em>1. Prepare your repeater</em></h3>
+
+<p>Before you install the repeater somewhere hard to reach, replace its bootloader with the GDFU bootloader.</p>
+
+<ol>
+  <li>Go to the <a href="https://github.com/jbrazio/gdfu-bootloader">GDFU Bootloader repository</a>.</li>
+  <li>Get the GFSK-enabled bootloader for your board and radio frequency.</li>
+  <li>Flash it over USB or SWD.</li>
+  <li>Install a compatible <a href="https://github.com/meshcore-dev/MeshCore/commit/25f9f38e98f1a47522e3f58ef00f87fb6d0683d8">MeshCore repeater firmware</a> (merged on dev 25f9f38).</li>
+  <li>Check that the repeater can enter DFU mode.</li>
+</ol>
+
+<p>You only do this once. After that, you can update the application firmware over the air.</p>
+
+<p>Is your repeater already deployed with the OTAFIX bootloader? You can migrate it to GDFU from Bluetooth range by uploading the new bootloader as a BLE DFU update. You might still need to climb the tower to get within range, but at least you won’t have to take the repeater down or open its enclosure.</p>
+
+<p>The GFSK-enabled bootloader keeps USB DFU, so you can still recover the repeater with a cable if you need to.</p>
+
+<h3 id="2-prepare-your-gdfu-proxy"><em>2. Prepare your GDFU proxy</em></h3>
+
+<ol>
+  <li>Go to the <a href="https://github.com/jbrazio/gdfu-proxy">GDFU Proxy repository</a>.</li>
+  <li>Get the proxy firmware for your ESP32 board.</li>
+  <li>Connect the board to your computer over USB and flash the firmware as the project instructions describe.</li>
+  <li>Fit an antenna made for your operating frequency.</li>
+  <li>Power up the proxy.</li>
+</ol>
+
+<p>Once running, the proxy advertises itself over Bluetooth as <code class="language-plaintext highlighter-rouge">GFSK DFU PROXY</code>.</p>
+
+<p>Unplug it from your computer, connect it to a USB power bank and take it into the field.</p>
+
+<h3 id="3-install-the-gdfu-application">3. Install the GDFU application</h3>
+
+<p>Get the app from:</p>
+
+<ul>
+  <li><a href="https://play.google.com/store/apps/details?id=pt.meshcore.gdfu">Android, Google Play</a></li>
+  <li><a href="https://apps.apple.com/app/gfsk-dfu-firmware-updater/id6837293282">iOS, Apple App Store</a></li>
+</ul>
+
+<p>Open the app and connect to your proxy.</p>
+
+<p>Make sure the radio profile matches the one configured in your repeater’s bootloader. You can change the proxy’s profile in the app. The repeater’s profile is set when you build its bootloader.</p>
+
+<p>Use hardware and antennas made for the frequency you pick, and follow your local radio regulations.</p>
+
+<h3 id="4-update-your-repeater"><em>4. Update your repeater</em></h3>
+
+<ol>
+  <li>Find a spot you can get to with a good radio path to your repeater.</li>
+  <li>Power up your GDFU proxy.</li>
+  <li>Open the GDFU app and connect over Bluetooth.</li>
+  <li>Check the radio profile and transmit power.</li>
+  <li>Send the <code class="language-plaintext highlighter-rouge">start ota</code> command to your repeater through MeshCore remote administration.</li>
+  <li>Wait for the repeater to show up in the app’s list of discovered devices.</li>
+  <li>Select the repeater you want to update.</li>
+  <li>Select the appropriate firmware package, which you can download directly from the app.</li>
+  <li>Start the update and watch its progress.</li>
+  <li>When the update finishes, wait for the repeater to restart.</li>
+  <li>Contact the repeater through MeshCore and check its firmware version.</li>
+</ol>
+
+<p>That’s it. You’ve updated the repeater without going up to it.</p>
+
+<h2 id="a-few-things-to-keep-in-mind">A few things to keep in mind</h2>
+
+<p>Test the whole process on your workbench before you deploy a repeater somewhere hard to reach.</p>
+
+<p>Not every nRF52840 board is compatible. Check the project’s hardware compatibility list, and note which boards are hardware-tested and which are only build-tested.</p>
+
+<h2 id="built-by-the-community-for-the-community">Built by the community, for the community</h2>
+
+<p>Building a mesh is only half the job. The other half is keeping it running and up to date as it grows.</p>
+
+<p>GDFU came from testing what our existing hardware could do and sharing the results.</p>
+
+<p>All three components are open source:</p>
+
+<ul>
+  <li><a href="https://github.com/jbrazio/gdfu">GDFU Application</a> (MIT)</li>
+  <li><a href="https://github.com/jbrazio/gdfu-proxy">GDFU Proxy</a> (GPL-3.0)</li>
+  <li><a href="https://github.com/jbrazio/gdfu-bootloader">GDFU Bootloader</a> (MIT)</li>
+</ul>
+
+<p>There’s more on the <a href="https://www.meshcore.pt/en/projects/gdfu">MeshCore Portugal project page</a>.</p>
+
+<p>If you try GDFU, tell us how it went. We especially want to hear what distances you reached, which antennas you used and any new hardware you got working.</p>
+
+<p>Next time a MeshCore release comes out, maybe the ladder can stay at home.</p>
+
+    </div>
+
+    
+
+<div class="print:hidden">
+
+    
+    
+<div class="print:hidden flex flex-col items-center justify-center border dark:border-gray-600 rounded-2xl p-6">
+    <div class="dark:text-white mb-1">
+        
+        <span>Enjoy this post?</span>
+        
+    </div>
+    <div class="text-black dark:text-gray-400 text-xl font-semibold mb-2">
+        
+        <div>Buy kasvoton a coffee</div>
+        
+    </div>
+    
+    <a target="_blank" href="https://buymeacoffee.com/kasvoton" class="bg-blue-500 hover:bg-blue-600 text-white text-md px-6 py-1 rounded-full shadow">Donate</a>
+    
+</div>
+
+
+    
+
+    <div class="border-b border-gray-200 dark:border-gray-600 my-4"></div>
+
+    
+
+
+<div class="flex space-x-1 mb-2 print:hidden">
+
+    <!-- share to twitter -->
+    <a target="_blank" href="https://twitter.com/intent/tweet?text=Introducing GDFU https://blog.meshcore.io/2026/12/09/gdfu-intro" title="Share on Twitter" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-twitter focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-twitter">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+        </svg>
+        <span>Tweet</span>
+    </a>
+
+    <!-- share to facebook -->
+    <a target="_blank" href="https://www.facebook.com/sharer.php?title=Introducing GDFU&u=https://blog.meshcore.io/2026/12/09/gdfu-intro" title="Share on Facebook" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-facebook focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-facebook">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+        <span>Share</span>
+    </a>
+
+    <!-- share to reddit -->
+    <a target="_blank" href="https://reddit.com/submit?title=Introducing GDFU&url=https://blog.meshcore.io/2026/12/09/gdfu-intro" title="Share on Reddit" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-reddit focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-reddit">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/>
+        </svg>
+        <span>Share</span>
+    </a>
+
+</div>
+
+
+    
+    <div class="flex space-x-1 mb-2">
+        <span>Posted in:</span>
+        
+        <a href="/categories/#Firmware" class="underline underline-offset-2 text-gray-700 decoration-gray-300 hover:decoration-gray-500">Firmware</a>
+        
+        
+    </div>
+    
+
+    
+    <div class="flex flex-wrap">
+        
+        <div class="mb-2 mr-1">
+            <a href="/tags/#OTA, GFSK" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                </svg>
+                OTA, GFSK
+            </a>
+        </div>
+        
+    </div>
+    
+
+</div>
+
+    <div class="print:hidden">
+
+    <div class="border-b border-gray-200 dark:border-gray-600 my-4"></div>
+
+    <!-- giscus comments -->
+    <script src="https://giscus.app/client.js"
+            data-repo="meshcore-dev/blog.meshcore.io"
+            data-repo-id="R_kgDORxkdng"
+            data-category="Announcements"
+            data-category-id="DIC_kwDORxkdns4C5Xt4"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="preferred_color_scheme"
+            data-lang="en"
+            crossorigin="anonymous"
+            async>
+    </script>
+
+</div>
+
+</div>
+
+      <footer class="print:hidden bg-[#030712] py-8 px-6 border-t border-gray-800">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+        <div class="text-center md:text-left">
+            <a href="https://meshcore.io">
+                <img src="/assets/images/meshcore.svg" alt="MeshCore" class="h-5 mb-4 mx-auto md:mx-0 opacity-75">
+            </a>
+            <div class="text-[11px] text-gray-500 font-extrabold uppercase tracking-widest leading-loose">
+                <div>🇳🇿 App made in New Zealand</div>
+                <div>🇦🇺 Firmware made in Australia</div>
+            </div>
+        </div>
+        <div class="flex flex-col">
+            <div class="flex gap-8 text-gray-500 text-sm font-semibold uppercase tracking-tighter">
+                <a href="https://meshcore.io" class="hover:text-white transition">Home</a>
+                <a href="https://blog.meshcore.io" class="hover:text-white transition">Blog</a>
+                <a href="https://docs.meshcore.io" target="_blank" class="hover:text-white transition">Docs</a>
+                <a href="https://flasher.meshcore.io" target="_blank" class="hover:text-white transition">Flasher</a>
+                <a href="https://map.meshcore.io" target="_blank" class="hover:text-white transition">Map</a>
+                <a href="https://merch.meshcore.io" target="_blank" class="hover:text-white transition">Merch</a>
+            </div>
+            <div class="mt-4 mx-auto flex gap-4 text-gray-500 text-2xl">
+                <a href="https://facebook.com/groups/meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-facebook text-2xl"></i>
+                </a>
+                <a href="https://reddit.com/r/meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-reddit text-2xl"></i>
+                </a>
+                <a href="https://meshcore.gg" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-discord text-2xl"></i>
+                </a>
+                <a href="https://mastodon.social/@meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-mastodon text-2xl"></i>
+                </a>
+                <a href="https://x.com/mesh_core" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-x-twitter text-2xl"></i>
+                </a>
+            </div>
+        </div>
+        <p class="text-[11px] text-gray-500 font-extrabold">&copy; 2026 Liam Cottle & Scott Powell</p>
+    </div>
+</footer>
+
+    </div>
+  </div>
+</div>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JRW3QH54CP"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-JRW3QH54CP');
+</script>
+
+<!-- tooltips -->
+<script src="https://unpkg.com/@popperjs/core@2"></script>
+<script src="https://unpkg.com/tippy.js@6"></script>
+<script type="text/javascript">
+    tippy('[data-toggle="tooltip"]', {
+        content(element) {
+            return element.getAttribute('data-title');
+        },
+    });
+</script>
+
+<!-- theme -->
+<script type="text/javascript">
+
+    var themeToggleButton = document.getElementById('theme-toggle');
+    var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+    function useLightTheme() {
+        document.documentElement.classList.remove('dark');
+        themeToggleDarkIcon.classList.remove('hidden');
+        themeToggleLightIcon.classList.add('hidden');
+        localStorage.setItem('theme', 'light');
+    }
+
+    function useDarkTheme() {
+        document.documentElement.classList.add('dark');
+        themeToggleDarkIcon.classList.add('hidden');
+        themeToggleLightIcon.classList.remove('hidden');
+        localStorage.setItem('theme', 'dark');
+    }
+
+    function toggleTheme() {
+        if(prefersDarkTheme()){
+            useLightTheme();
+        } else {
+            useDarkTheme();
+        }
+    }
+
+    // toggle theme on click
+    themeToggleButton.addEventListener('click', function() {
+        toggleTheme();
+    });
+
+    // set preferred theme (after page loads to update button state)
+    if(prefersDarkTheme()){
+        useDarkTheme();
+    } else {
+        useLightTheme();
+    }
+
+    /* we want to force light theme when printing */
+
+    var didChangeThemeForPrint = false;
+
+    window.onbeforeprint = function() {
+        if(prefersDarkTheme()){
+            didChangeThemeForPrint = true;
+            useLightTheme();
+        }
+    };
+
+    window.onafterprint = function() {
+        if(didChangeThemeForPrint){
+            useDarkTheme();
+            didChangeThemeForPrint = false;
+        }
+    };
+
+</script>
+
+</body>
+</html>

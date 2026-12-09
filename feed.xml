@@ -1,4 +1,183 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="3.9.2">Jekyll</generator><link href="https://blog.meshcore.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://blog.meshcore.io/" rel="alternate" type="text/html" /><updated>2026-12-09T00:44:03+00:00</updated><id>https://blog.meshcore.io/feed.xml</id><title type="html">MeshCore Blog</title><subtitle>Posts from the MeshCore Developers</subtitle><entry><title type="html">Release v1.19.0</title><link href="https://blog.meshcore.io/2026/12/03/release-1-19-0" rel="alternate" type="text/html" title="Release v1.19.0" /><published>2026-12-03T00:00:00+00:00</published><updated>2026-12-03T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/12/03/release-1-19-0</id><content type="html" xml:base="https://blog.meshcore.io/2026/12/03/release-1-19-0">&lt;p&gt;&lt;img src=&quot;/assets/images/firmware_release.jpg&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="3.9.2">Jekyll</generator><link href="https://blog.meshcore.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://blog.meshcore.io/" rel="alternate" type="text/html" /><updated>2026-12-09T00:47:02+00:00</updated><id>https://blog.meshcore.io/feed.xml</id><title type="html">MeshCore Blog</title><subtitle>Posts from the MeshCore Developers</subtitle><entry><title type="html">Introducing GDFU</title><link href="https://blog.meshcore.io/2026/12/09/gdfu-intro" rel="alternate" type="text/html" title="Introducing GDFU" /><published>2026-12-09T00:00:00+00:00</published><updated>2026-12-09T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/12/09/gdfu-intro</id><content type="html" xml:base="https://blog.meshcore.io/2026/12/09/gdfu-intro">&lt;p&gt;&lt;em&gt;Updating hard-to-reach nRF52840-based MeshCore repeaters over a dedicated long-range radio link.&lt;/em&gt;&lt;/p&gt;
+
+&lt;p&gt;As our MeshCore networks grow, our repeaters end up in harder places to reach. Mountain tops, rooftops, telecom towers and isolated solar-powered poles give great coverage. They’re much less fun when a new firmware version comes out.&lt;/p&gt;
+
+&lt;p&gt;Bluetooth OTA updates already made life easier, and community projects like the &lt;a href=&quot;https://blog.meshcore.io/2026/06/22/drone-ota&quot;&gt;drone-based OTA updater&lt;/a&gt; went further. Both still need a Bluetooth device fairly close to the repeater.&lt;/p&gt;
+
+&lt;p&gt;So why rely on a tiny Bluetooth PCB antenna, often tucked inside the enclosure, when the repeater already has a sub-GHz radio wired to a good external antenna?&lt;/p&gt;
+
+&lt;p&gt;GDFU grew out of that question.&lt;/p&gt;
+
+&lt;p&gt;And it isn’t only about range. It’s about comfort too. If the repeater on your roof needs an update, you can now do it from the couch, with a beer in hand.&lt;/p&gt;
+
+&lt;h2 id=&quot;introducing-gdfu&quot;&gt;Introducing GDFU&lt;/h2&gt;
+
+&lt;p&gt;GDFU (GFSK Device Firmware Update) is an open-source project from the &lt;a href=&quot;https://meshcore.pt&quot;&gt;MeshCore Portugal&lt;/a&gt; community. It brings long-range wireless firmware updates to nRF52840-based devices.&lt;/p&gt;
+
+&lt;p&gt;The SX1262 radio in many MeshCore repeaters does more than LoRa. Instead of Bluetooth, GDFU uses this sub-GHz radio to receive the firmware with GFSK (Gaussian Frequency Shift Keying) modulation.&lt;/p&gt;
+
+&lt;p&gt;You don’t need an internet connection or extra hardware inside the repeater, as long as its hardware is compatible. The firmware goes straight to the target repeater over a point-to-point radio link, without passing through the MeshCore network.&lt;/p&gt;
+
+&lt;h2 id=&quot;why-gfsk&quot;&gt;Why GFSK?&lt;/h2&gt;
+
+&lt;p&gt;LoRa already has great range, so why not send firmware over it?&lt;/p&gt;
+
+&lt;p&gt;LoRa is built to move small payloads over long distances, even in poor radio conditions. That suits mesh traffic, where a message is a few dozen to a few hundred bytes.&lt;/p&gt;
+
+&lt;p&gt;Firmware is different. A firmware image is hundreds of kilobytes, and sending it with typical MeshCore LoRa settings takes far longer and uses a lot of airtime.&lt;/p&gt;
+
+&lt;p&gt;GFSK trades some distance for speed. It can’t match LoRa’s range or receiver sensitivity. In this use, though, it reaches much further than Bluetooth and runs much faster than the LoRa settings MeshCore usually uses.&lt;/p&gt;
+
+&lt;p&gt;GDFU runs at 80 kbps. We don’t need to update a repeater from tens of kilometres away. We only need to get close enough that nobody has to climb up to it.&lt;/p&gt;
+
+&lt;p&gt;GDFU also stays off the mesh channel. It runs on its own frequency, so a firmware transfer takes no airtime from MeshCore and adds no traffic to the mesh. With enough frequency separation, the rest of the network keeps working during a transfer. Only the repeater being updated goes offline while it’s in DFU mode.&lt;/p&gt;
+
+&lt;h2 id=&quot;three-pieces-of-the-puzzle&quot;&gt;Three pieces of the puzzle&lt;/h2&gt;
+
+&lt;p&gt;GDFU has three separate components:&lt;/p&gt;
+
+&lt;p&gt;&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/12/09/three-components.jpeg&quot; /&gt;&lt;/p&gt;
+
+&lt;h3 id=&quot;gdfu-bootloader&quot;&gt;&lt;em&gt;GDFU bootloader&lt;/em&gt;&lt;/h3&gt;
+
+&lt;p&gt;The GDFU bootloader is based on Huw Duddy’s (oltaco) &lt;a href=&quot;https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX&quot;&gt;OTAFIX project&lt;/a&gt;, which builds on the Adafruit nRF52 bootloader. GDFU adds firmware reception over the SX1262 radio.&lt;/p&gt;
+
+&lt;p&gt;In DFU mode, the repeater announces itself over the radio at regular intervals and waits for a GDFU proxy to start an update.&lt;/p&gt;
+
+&lt;p&gt;The bootloader doesn’t depend on MeshCore, so it can still recover a repeater whose application firmware no longer works.&lt;/p&gt;
+
+&lt;h3 id=&quot;gdfu-proxy&quot;&gt;&lt;em&gt;GDFU proxy&lt;/em&gt;&lt;/h3&gt;
+
+&lt;p&gt;Phones don’t have a sub-GHz radio, so the proxy sits in between.&lt;/p&gt;
+
+&lt;p&gt;The proxy is an ESP32 board with an SX1262 or SX1276 radio. Your phone connects to it over Bluetooth Low Energy (BLE), and the proxy talks to the repeater.&lt;/p&gt;
+
+&lt;p&gt;The Heltec WiFi LoRa 32 V3 is a good place to start. It has everything the proxy needs, plus an OLED display that shows the progress of an update.&lt;/p&gt;
+
+&lt;p&gt;Got one sitting unused in a drawer? Now it has a job.&lt;/p&gt;
+
+&lt;h3 id=&quot;gdfu---application&quot;&gt;&lt;em&gt;GDFU - application&lt;/em&gt;&lt;/h3&gt;
+
+&lt;p&gt;The GDFU application finds repeaters, configures the proxy, picks the firmware and shows the update’s progress.&lt;/p&gt;
+
+&lt;p&gt;It runs on Android and iOS, so you don’t need a laptop or terminal commands to update a repeater.&lt;/p&gt;
+
+&lt;p&gt;The full chain looks like this:&lt;/p&gt;
+
+&lt;p&gt;Phone → Bluetooth → GDFU proxy → GFSK radio → repeater&lt;/p&gt;
+
+&lt;p&gt;Bluetooth only has to reach from you to the proxy. The sub-GHz link covers the rest.&lt;/p&gt;
+
+&lt;h2 id=&quot;what-does-this-mean-in-practice&quot;&gt;What does this mean in practice?&lt;/h2&gt;
+
+&lt;p&gt;With good antennas, favourable terrain and clear line of sight, a sub-GHz GFSK link can reach several kilometres. For remote sites, that saves a lot of trips.&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;strong&gt;Fewer site visits.&lt;/strong&gt; Update a repeater from a nearby road, car park or any spot you can get to.&lt;/li&gt;
+  &lt;li&gt;&lt;strong&gt;No climbing, no opening enclosures.&lt;/strong&gt; The waterproof installation stays sealed.&lt;/li&gt;
+  &lt;li&gt;&lt;strong&gt;Faster rollouts.&lt;/strong&gt; Keeping remote repeaters up to date takes far less time.&lt;/li&gt;
+  &lt;li&gt;&lt;strong&gt;No extra mesh traffic.&lt;/strong&gt; Transfers happen off the MeshCore channel.&lt;/li&gt;
+  &lt;li&gt;&lt;strong&gt;One proxy, many repeaters.&lt;/strong&gt; A single portable proxy covers every compatible repeater you maintain.&lt;/li&gt;
+  &lt;li&gt;&lt;strong&gt;Remote recovery.&lt;/strong&gt; A failed update or broken application firmware doesn’t automatically mean a site visit.&lt;/li&gt;
+  &lt;li&gt;&lt;strong&gt;Reliable transfers.&lt;/strong&gt; CRC checks, acknowledgements, retransmissions and firmware validation catch transmission errors and recover from them.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;Reaching a repeater through MeshCore doesn’t mean you can reach it with GDFU. Terrain, antennas, transmit power and radio conditions all decide that.&lt;/p&gt;
+
+&lt;h2 id=&quot;how-to-set-up-and-use-gdfu&quot;&gt;How to set up and use GDFU&lt;/h2&gt;
+
+&lt;p&gt;This guide uses the Heltec T114 as the repeater and the Heltec WiFi LoRa 32 V3 as the proxy. We’ve tested both with GDFU on real hardware.&lt;/p&gt;
+
+&lt;h3 id=&quot;1-prepare-your-repeater&quot;&gt;&lt;em&gt;1. Prepare your repeater&lt;/em&gt;&lt;/h3&gt;
+
+&lt;p&gt;Before you install the repeater somewhere hard to reach, replace its bootloader with the GDFU bootloader.&lt;/p&gt;
+
+&lt;ol&gt;
+  &lt;li&gt;Go to the &lt;a href=&quot;https://github.com/jbrazio/gdfu-bootloader&quot;&gt;GDFU Bootloader repository&lt;/a&gt;.&lt;/li&gt;
+  &lt;li&gt;Get the GFSK-enabled bootloader for your board and radio frequency.&lt;/li&gt;
+  &lt;li&gt;Flash it over USB or SWD.&lt;/li&gt;
+  &lt;li&gt;Install a compatible &lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/commit/25f9f38e98f1a47522e3f58ef00f87fb6d0683d8&quot;&gt;MeshCore repeater firmware&lt;/a&gt; (merged on dev 25f9f38).&lt;/li&gt;
+  &lt;li&gt;Check that the repeater can enter DFU mode.&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;p&gt;You only do this once. After that, you can update the application firmware over the air.&lt;/p&gt;
+
+&lt;p&gt;Is your repeater already deployed with the OTAFIX bootloader? You can migrate it to GDFU from Bluetooth range by uploading the new bootloader as a BLE DFU update. You might still need to climb the tower to get within range, but at least you won’t have to take the repeater down or open its enclosure.&lt;/p&gt;
+
+&lt;p&gt;The GFSK-enabled bootloader keeps USB DFU, so you can still recover the repeater with a cable if you need to.&lt;/p&gt;
+
+&lt;h3 id=&quot;2-prepare-your-gdfu-proxy&quot;&gt;&lt;em&gt;2. Prepare your GDFU proxy&lt;/em&gt;&lt;/h3&gt;
+
+&lt;ol&gt;
+  &lt;li&gt;Go to the &lt;a href=&quot;https://github.com/jbrazio/gdfu-proxy&quot;&gt;GDFU Proxy repository&lt;/a&gt;.&lt;/li&gt;
+  &lt;li&gt;Get the proxy firmware for your ESP32 board.&lt;/li&gt;
+  &lt;li&gt;Connect the board to your computer over USB and flash the firmware as the project instructions describe.&lt;/li&gt;
+  &lt;li&gt;Fit an antenna made for your operating frequency.&lt;/li&gt;
+  &lt;li&gt;Power up the proxy.&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;p&gt;Once running, the proxy advertises itself over Bluetooth as &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;GFSK DFU PROXY&lt;/code&gt;.&lt;/p&gt;
+
+&lt;p&gt;Unplug it from your computer, connect it to a USB power bank and take it into the field.&lt;/p&gt;
+
+&lt;h3 id=&quot;3-install-the-gdfu-application&quot;&gt;3. Install the GDFU application&lt;/h3&gt;
+
+&lt;p&gt;Get the app from:&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;https://play.google.com/store/apps/details?id=pt.meshcore.gdfu&quot;&gt;Android, Google Play&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://apps.apple.com/app/gfsk-dfu-firmware-updater/id6837293282&quot;&gt;iOS, Apple App Store&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;Open the app and connect to your proxy.&lt;/p&gt;
+
+&lt;p&gt;Make sure the radio profile matches the one configured in your repeater’s bootloader. You can change the proxy’s profile in the app. The repeater’s profile is set when you build its bootloader.&lt;/p&gt;
+
+&lt;p&gt;Use hardware and antennas made for the frequency you pick, and follow your local radio regulations.&lt;/p&gt;
+
+&lt;h3 id=&quot;4-update-your-repeater&quot;&gt;&lt;em&gt;4. Update your repeater&lt;/em&gt;&lt;/h3&gt;
+
+&lt;ol&gt;
+  &lt;li&gt;Find a spot you can get to with a good radio path to your repeater.&lt;/li&gt;
+  &lt;li&gt;Power up your GDFU proxy.&lt;/li&gt;
+  &lt;li&gt;Open the GDFU app and connect over Bluetooth.&lt;/li&gt;
+  &lt;li&gt;Check the radio profile and transmit power.&lt;/li&gt;
+  &lt;li&gt;Send the &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;start ota&lt;/code&gt; command to your repeater through MeshCore remote administration.&lt;/li&gt;
+  &lt;li&gt;Wait for the repeater to show up in the app’s list of discovered devices.&lt;/li&gt;
+  &lt;li&gt;Select the repeater you want to update.&lt;/li&gt;
+  &lt;li&gt;Select the appropriate firmware package, which you can download directly from the app.&lt;/li&gt;
+  &lt;li&gt;Start the update and watch its progress.&lt;/li&gt;
+  &lt;li&gt;When the update finishes, wait for the repeater to restart.&lt;/li&gt;
+  &lt;li&gt;Contact the repeater through MeshCore and check its firmware version.&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;p&gt;That’s it. You’ve updated the repeater without going up to it.&lt;/p&gt;
+
+&lt;h2 id=&quot;a-few-things-to-keep-in-mind&quot;&gt;A few things to keep in mind&lt;/h2&gt;
+
+&lt;p&gt;Test the whole process on your workbench before you deploy a repeater somewhere hard to reach.&lt;/p&gt;
+
+&lt;p&gt;Not every nRF52840 board is compatible. Check the project’s hardware compatibility list, and note which boards are hardware-tested and which are only build-tested.&lt;/p&gt;
+
+&lt;h2 id=&quot;built-by-the-community-for-the-community&quot;&gt;Built by the community, for the community&lt;/h2&gt;
+
+&lt;p&gt;Building a mesh is only half the job. The other half is keeping it running and up to date as it grows.&lt;/p&gt;
+
+&lt;p&gt;GDFU came from testing what our existing hardware could do and sharing the results.&lt;/p&gt;
+
+&lt;p&gt;All three components are open source:&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/jbrazio/gdfu&quot;&gt;GDFU Application&lt;/a&gt; (MIT)&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/jbrazio/gdfu-proxy&quot;&gt;GDFU Proxy&lt;/a&gt; (GPL-3.0)&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/jbrazio/gdfu-bootloader&quot;&gt;GDFU Bootloader&lt;/a&gt; (MIT)&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;There’s more on the &lt;a href=&quot;https://www.meshcore.pt/en/projects/gdfu&quot;&gt;MeshCore Portugal project page&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;If you try GDFU, tell us how it went. We especially want to hear what distances you reached, which antennas you used and any new hardware you got working.&lt;/p&gt;
+
+&lt;p&gt;Next time a MeshCore release comes out, maybe the ladder can stay at home.&lt;/p&gt;</content><author><name>kasvoton</name></author><category term="Firmware" /><category term="OTA, GFSK" /><summary type="html">Updating hard-to-reach nRF52840-based MeshCore repeaters over a dedicated long-range radio link.</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/2026/12/09/gdfu-hero.webp" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/2026/12/09/gdfu-hero.webp" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Release v1.19.0</title><link href="https://blog.meshcore.io/2026/12/03/release-1-19-0" rel="alternate" type="text/html" title="Release v1.19.0" /><published>2026-12-03T00:00:00+00:00</published><updated>2026-12-03T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/12/03/release-1-19-0</id><content type="html" xml:base="https://blog.meshcore.io/2026/12/03/release-1-19-0">&lt;p&gt;&lt;img src=&quot;/assets/images/firmware_release.jpg&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
 
 &lt;h2 id=&quot;download&quot;&gt;Download&lt;/h2&gt;
 
@@ -1232,105 +1411,4 @@ handled, and place the CLI response  in the &lt;code class=&quot;language-plaint
 Companion firmware currently has no way to configure these settings, so they they will use the default values only for now.&lt;/p&gt;
 
 &lt;h2 id=&quot;heltec-t096-transmit-issue-fix&quot;&gt;Heltec T096 Transmit issue fix&lt;/h2&gt;
-&lt;p&gt;The Heltec T096 transmit issue was found to be an out of bounds read of the pin map due to &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;PIN_SPI1_MISO&lt;/code&gt; being set to -1. It was causing the FEM’s Tx enable pin to stop working. This has been fixed and other NRF52 boards have had their unused pins corrected.&lt;/p&gt;</content><author><name>admin</name></author><category term="Announcements" /><category term="Firmware" /><category term="Release" /><summary type="html">Download Latest firmwares are in the flasher.meshcore.io Change Log New Features #3137 new ‘get/set radio.fem.rxgain/txgain’ CLI commands (txgain is Station G3 only), fixed pref mapping for radio.fem.rxgain #3148 added missing kiss radio roles, kiss radio build added to build.sh Enhancements #3106 login response no longer sent as flood on direct login, fix for unscoped flood login #3146 LR2021: PREAMBLE_DETECTED bit and IRQ rx timeout logic #3154 NRF52 CC310: nRFCrypto.begin()/end() now called only once #3166 RadioLibWrapper noise floor debug print moved behind new MESH_DEBUG_NOISE_FLOOR flag #3206 nRF RadioNoiseListener RNG now combines entropy from radio and CC310 Bug fixes and Other #3140 T-Echo Lite pins aligned to updated Lilygo schematic, TCXO voltage set to 3.0V #3142 build fix for R1 Neo and Minewsemi repeater #3158 Rx boosted gain no longer reset to compiled value after AGC reset #3164 T-Beam Supreme S3 display fix #3170 ProMicro pinmap tidy up, LoRa pins moved to variant.h #3185 T-Echo Card TCXO voltage set to 3.0V as per #3140 #3188 Heltec T096 Tx failure fixed (out of bounds PIN_SPI1_MISO) #3189 Heltec T1 / MeshPocket / T-Echo Lite: unused pin fix (root cause) #3203 Companion: fem_radio_rx/txgain pref disabled until settable. Fixes and enhancements for devices with FEM The radio.fem.rxgain setting was not being persisted properly in v1.17.0, this is now fixed. Repeater admins will want to check that radio.fem.rxgain and radio.rxgain are configured to their liking after updating. Companion firmware currently has no way to configure these settings, so they they will use the default values only for now. Heltec T096 Transmit issue fix The Heltec T096 transmit issue was found to be an out of bounds read of the pin map due to PIN_SPI1_MISO being set to -1. It was causing the FEM’s Tx enable pin to stop working. This has been fixed and other NRF52 boards have had their unused pins corrected.</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Release v1.17.0</title><link href="https://blog.meshcore.io/2026/08/09/release-1-17-0" rel="alternate" type="text/html" title="Release v1.17.0" /><published>2026-08-09T00:00:00+00:00</published><updated>2026-08-09T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/08/09/release-1-17-0</id><content type="html" xml:base="https://blog.meshcore.io/2026/08/09/release-1-17-0">&lt;p&gt;&lt;img src=&quot;/assets/images/firmware_release.jpg&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
-
-&lt;h2 id=&quot;download&quot;&gt;Download&lt;/h2&gt;
-
-&lt;p&gt;Latest firmwares are in the &lt;a href=&quot;https://flasher.meshcore.io/&quot;&gt;flasher.meshcore.io&lt;/a&gt;&lt;/p&gt;
-
-&lt;h2 id=&quot;change-log&quot;&gt;Change Log&lt;/h2&gt;
-
-&lt;h3 id=&quot;new-features&quot;&gt;New Features&lt;/h3&gt;
-
-&lt;ul&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2987&quot;&gt;#2987&lt;/a&gt; companion, MCU temperature added to sensor telemetry&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3115&quot;&gt;#3115&lt;/a&gt; LR2021 radio support added. (Also Meshnology W12 added)&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2688&quot;&gt;#2688&lt;/a&gt; new room server ‘room.post’ CLI command (for server orig posts)&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2883&quot;&gt;#2883&lt;/a&gt; repeater power off on long button press&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/1727&quot;&gt;#1727&lt;/a&gt; new ‘set cad on/off’ CLI command&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2765&quot;&gt;#2765&lt;/a&gt; ESP targets now support the ‘get pwrmgt.bootreason’ CLI command&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2140&quot;&gt;#2140&lt;/a&gt; new ‘get/set radio.fem.rxgain’ CLI command (some Heltec boards)&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h3 id=&quot;enhancements&quot;&gt;Enhancements&lt;/h3&gt;
-
-&lt;ul&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3036&quot;&gt;#3036&lt;/a&gt; fix for missing preamble detect IRQ bit&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2977&quot;&gt;#2977&lt;/a&gt; preamble and header IRQ rx timeout logic&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2824&quot;&gt;#2824&lt;/a&gt; nrf52 targets now use CC310 hardware crypto functions&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2982&quot;&gt;#2982&lt;/a&gt; config now stored in JSON format (all firmwares)&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3034&quot;&gt;#3034&lt;/a&gt; new color scheme on companion UI&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3023&quot;&gt;#3023&lt;/a&gt; room server now supports rx boosted gain&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2951&quot;&gt;#2951&lt;/a&gt; Fast ST7735 disply driver (Heltec T096, Wireless Tracker, etc)&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2895&quot;&gt;#2895&lt;/a&gt; hibernate/poweroff power draw savings&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h3 id=&quot;new-device-support&quot;&gt;New device support&lt;/h3&gt;
-
-&lt;ul&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3139&quot;&gt;#3139&lt;/a&gt; Sensecap X1, QSPI Flash support&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3122&quot;&gt;#3122&lt;/a&gt; Sensecap X1, LED and haptic feedback&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3112&quot;&gt;#3112&lt;/a&gt; added Sensecap MeshTracker X1 support&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3049&quot;&gt;#3049&lt;/a&gt; Thinknode M7 support, plus architecture for universal companion&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2966&quot;&gt;#2966&lt;/a&gt; added Heltec RC32 board support&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2560&quot;&gt;#2560&lt;/a&gt; added Heltec V4 R8 board support&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/1983&quot;&gt;#1983&lt;/a&gt; support for RAK ethernet modules&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2942&quot;&gt;#2942&lt;/a&gt; added Elecrow Thinknode M9 support&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2839&quot;&gt;#2839&lt;/a&gt; added Elecrow Thinknode M7 support&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/1194&quot;&gt;#1194&lt;/a&gt; added Nibble Zero Connect support&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2752&quot;&gt;#2752&lt;/a&gt; added Heltec tower V2 support&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h3 id=&quot;bug-fixes-and-other&quot;&gt;Bug fixes and Other&lt;/h3&gt;
-
-&lt;ul&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3121&quot;&gt;#3121&lt;/a&gt; companion, hardware CAD disabled&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3107&quot;&gt;#3107&lt;/a&gt; ANON_REQ reply path_len check&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2863&quot;&gt;#2863&lt;/a&gt; Thinknode M6 GPS re-init fix&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3048&quot;&gt;#3048&lt;/a&gt; ‘start ota’ failure now reported on nRF devices&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2819&quot;&gt;#2819&lt;/a&gt; kiss modem fixes for stalls under USB backpressure&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3005&quot;&gt;#3005&lt;/a&gt; ESP32, BLE bonded reconnects fix&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3007&quot;&gt;#3007&lt;/a&gt; ESP32, BLE receive queue synchronization&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3006&quot;&gt;#3006&lt;/a&gt; Heltec V4 hardware USB serial&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2815&quot;&gt;#2815&lt;/a&gt; T-Beam Supreme OLED fixes&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2887&quot;&gt;#2887&lt;/a&gt; Thinknode M3, GPS LED fixes&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2990&quot;&gt;#2990&lt;/a&gt; Xiao nrf52 repeater build fix&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2899&quot;&gt;#2899&lt;/a&gt; T-Echo Lite DC-DC regulator fix&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2905&quot;&gt;#2905&lt;/a&gt; Heltec T114 DC-DC regulator fix&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2937&quot;&gt;#2937&lt;/a&gt; fix for GPS time sync stall on long uptime nodes&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2936&quot;&gt;#2936&lt;/a&gt; external watchdog timer for Heltec Tower V2&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2867&quot;&gt;#2867&lt;/a&gt; sx1262 LDO support fix&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2844&quot;&gt;#2844&lt;/a&gt; fixed rx boosted gain on LR1110&lt;/li&gt;
-  &lt;li&gt;GPS time sync fix for Heltec T114&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/2763&quot;&gt;#2763&lt;/a&gt; companion fix when anon contacts full&lt;/li&gt;
-  &lt;li&gt;bad path_len now rejected, in PAYLOAD_TYPE_PATH and ANON_REQ&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h2 id=&quot;packet-collision-improvements&quot;&gt;Packet Collision Improvements&lt;/h2&gt;
-
-&lt;p&gt;The ‘listen-before-talk’ code has had some pretty big changes, thanks to Taco.
-He has spent weeks doing diagnostics, and even simulations, testing an improved
-scheme which involves handling cases where the LoRa radio’s IRQ flags get
-‘stuck’, and also the big one being proper preamble detection. This one
-could be the most significant performance improvement for all meshes.&lt;/p&gt;
-
-&lt;p&gt;Also, he found that the new scheme performs on par with hardware CAD, but without the
-4 second lock-up glitches that CAD still suffers from. So, we are still leaving
-hardware CAD off by default.&lt;/p&gt;
-
-&lt;h2 id=&quot;companion-ui&quot;&gt;Companion UI&lt;/h2&gt;
-
-&lt;p&gt;Various color displays will now sport a new look, and be much more responsive.&lt;/p&gt;
-
-&lt;h2 id=&quot;json-config&quot;&gt;JSON Config&lt;/h2&gt;
-
-&lt;p&gt;The node config should be automatically migrated to a new JSON format
-upon upgrading to v1.17.0.  The old binary-blob config is left intact, however,
-in case some people need to revert to old firmware.&lt;/p&gt;
-
-&lt;h2 id=&quot;steps-toward-universal-companion&quot;&gt;Steps Toward Universal Companion&lt;/h2&gt;
-
-&lt;p&gt;With &lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/pull/3049&quot;&gt;#3049&lt;/a&gt; Liam has paved
-the way for companions to support multiple serial interfaces, eg. BLE + USB. Up to 4
-can now be supported. There are no official multi-interface companion builds &lt;em&gt;yet&lt;/em&gt;, 
-but all the ‘plumbing’ for this is now there.&lt;/p&gt;</content><author><name>admin</name></author><category term="Announcements" /><category term="Firmware" /><category term="Release" /><summary type="html"></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>
+&lt;p&gt;The Heltec T096 transmit issue was found to be an out of bounds read of the pin map due to &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;PIN_SPI1_MISO&lt;/code&gt; being set to -1. It was causing the FEM’s Tx enable pin to stop working. This has been fixed and other NRF52 boards have had their unused pins corrected.&lt;/p&gt;</content><author><name>admin</name></author><category term="Announcements" /><category term="Firmware" /><category term="Release" /><summary type="html">Download Latest firmwares are in the flasher.meshcore.io Change Log New Features #3137 new ‘get/set radio.fem.rxgain/txgain’ CLI commands (txgain is Station G3 only), fixed pref mapping for radio.fem.rxgain #3148 added missing kiss radio roles, kiss radio build added to build.sh Enhancements #3106 login response no longer sent as flood on direct login, fix for unscoped flood login #3146 LR2021: PREAMBLE_DETECTED bit and IRQ rx timeout logic #3154 NRF52 CC310: nRFCrypto.begin()/end() now called only once #3166 RadioLibWrapper noise floor debug print moved behind new MESH_DEBUG_NOISE_FLOOR flag #3206 nRF RadioNoiseListener RNG now combines entropy from radio and CC310 Bug fixes and Other #3140 T-Echo Lite pins aligned to updated Lilygo schematic, TCXO voltage set to 3.0V #3142 build fix for R1 Neo and Minewsemi repeater #3158 Rx boosted gain no longer reset to compiled value after AGC reset #3164 T-Beam Supreme S3 display fix #3170 ProMicro pinmap tidy up, LoRa pins moved to variant.h #3185 T-Echo Card TCXO voltage set to 3.0V as per #3140 #3188 Heltec T096 Tx failure fixed (out of bounds PIN_SPI1_MISO) #3189 Heltec T1 / MeshPocket / T-Echo Lite: unused pin fix (root cause) #3203 Companion: fem_radio_rx/txgain pref disabled until settable. Fixes and enhancements for devices with FEM The radio.fem.rxgain setting was not being persisted properly in v1.17.0, this is now fixed. Repeater admins will want to check that radio.fem.rxgain and radio.rxgain are configured to their liking after updating. Companion firmware currently has no way to configure these settings, so they they will use the default values only for now. Heltec T096 Transmit issue fix The Heltec T096 transmit issue was found to be an out of bounds read of the pin map due to PIN_SPI1_MISO being set to -1. It was causing the FEM’s Tx enable pin to stop working. This has been fixed and other NRF52 boards have had their unused pins corrected.</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/firmware_release.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>
