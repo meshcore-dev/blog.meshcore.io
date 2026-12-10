@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head prefix="og:http://ogp.me/ns#">
+  
+  
+  
+  
+
+  <meta charset="UTF-8"/>
+  <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="alternate" type="application/atom+xml" title="MeshCore Blog" href="https://blog.meshcore.io/feed.xml"/>
+
+  <!-- styles -->
+  
+  <link rel="stylesheet" href="/assets/css/main.css?v=1796897302">
+  <link rel="stylesheet" href="/assets/css/syntax.css?v=1796897302">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Primary Meta Tags -->
+  <title>Meshcore-cli: Out of the shell, the odyssey continues - MeshCore Blog</title>
+  <meta name="title" content="Meshcore-cli: Out of the shell, the odyssey continues - MeshCore Blog">
+  <meta name="description" content="What&#39;s new with MeshCore-CLI.">
+
+  <!-- Favicons -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon/favicon-180x180.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon/favicon-32x32.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blog.meshcore.io/2026/12/10/meshcore-cli">
+  <meta property="og:title" content="Meshcore-cli: Out of the shell, the odyssey continues - MeshCore Blog">
+  <meta property="og:description" content="What&#39;s new with MeshCore-CLI.">
+  <meta property="og:image" content="https://blog.meshcore.io/assets/images/2026/12/10/meshcore-cli.svg">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://blog.meshcore.io/2026/12/10/meshcore-cli">
+  <meta property="twitter:title" content="Meshcore-cli: Out of the shell, the odyssey continues - MeshCore Blog">
+  <meta property="twitter:description" content="What&#39;s new with MeshCore-CLI.">
+  <meta property="twitter:image" content="https://blog.meshcore.io/assets/images/2026/12/10/meshcore-cli.svg">
+
+  <!-- social accounts -->
+  <link rel="me" href="https://mastodon.social/@meshcore"/>
+
+  <!-- theme -->
+  <script>
+
+    function prefersDarkTheme() {
+      return localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+
+    // set preferred theme (before page loads to avoid flicker)
+    if(prefersDarkTheme()){
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+  </script>
+
+</head>
+
+<body class="bg-theme">
+<div class="flex">
+  <div class="mx-auto w-full flex">
+    <div class="w-full">
+      <!-- navigation -->
+<nav class="print:hidden sticky top-0 z-50 bg-nav px-6 py-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+        <!-- logo -->
+        <a href="/">
+            <img src="/assets/images/meshcore.svg" alt="MeshCore" class="w-auto h-5">
+        </a>
+
+        <!-- links -->
+        <div class="hidden md:flex space-x-8 text-xs font-medium uppercase tracking-widest text-gray-400">
+            <a href="https://meshcore.io" class="hover:text-white transition">Home</a>
+            <a href="https://blog.meshcore.io" class="hover:text-white transition">Blog</a>
+            <a href="https://docs.meshcore.io" target="_blank" class="hover:text-white transition">Docs</a>
+            <a href="https://flasher.meshcore.io" target="_blank" class="hover:text-white transition">Flasher</a>
+            <a href="https://map.meshcore.io" target="_blank" class="hover:text-white transition">Map</a>
+            <a href="https://merch.meshcore.io" target="_blank" class="hover:text-white transition">Merch</a>
+        </div>
+
+        <!-- blog theme -->
+        <div class="flex space-x-2 print:hidden">
+
+            <button id="theme-toggle" type="button" class="text-gray-400 hover:text-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+                <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+
+            <a href="/feed.xml" class="text-orange-600 hover:text-orange-500 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 5c7.18 0 13 5.82 13 13M6 11a7 7 0 017 7m-6 0a1 1 0 11-2 0 1 1 0 012 0z" />
+                </svg>
+                <span class="hidden sm:block ml-2">Atom Feed</span>
+            </a>
+
+        </div>
+
+    </div>
+</nav>
+      <div class="max-w-3xl mx-auto p-6">
+    
+    <div class="flex items-center mb-4 font-medium">
+        <div class="mr-2">
+            <img class="w-11 h-11 rounded-full shadow border dark:border-gray-700" src="/assets/images/authors/fdlamotte.webp"/>
+        </div>
+        <div>
+            <h2 class="text-md font-semibold">FDLamotte</h2>
+            <div class="text-sm text-gray-500 dark:text-gray-400">developer</div>
+        </div>
+    </div>
+    
+    <h2 class="text-2xl font-bold mb-1">Meshcore-cli: Out of the shell, the odyssey continues</h2>
+    <div class="flex mb-4 items-center text-sm font-medium text-gray-500 dark:text-gray-400">
+
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z" />
+            </svg>
+            <div class="ml-1">December 10, 2026</div>
+        </div>
+
+        
+        <div class="mx-2">•</div>
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="ml-1">14 minute read</div>
+        </div>
+        
+
+    </div>
+
+    <div class="post mt-4">
+        <p>The meshcore-cli project started <a href="https://github.com/meshcore-dev/MeshCore/issues/9">when I proposed a script</a> to explore the companion radio protocol as Scott introduced it in late January 2025.</p>
+
+<p>In my previous <a href="https://digitalsober.wordpress.com/2025/05/29/the-odyssey-of-meshcore-cli/">blog post</a>, written for version 1.0, I presented the tool and how it evolved from a shell command to a full meshcore client with a command line interface.</p>
+
+<h2 id="what-happened-since-10">What happened since 1.0</h2>
+
+<p>meshcore-cli v1.0 was released in May 2025, so more than 18 months ago. Let’s have a look at the changes since then.</p>
+
+<h3 id="versions-11-and-12">Versions 1.1 and 1.2</h3>
+
+<p>In June, shortly after 1.0, the project moved with meshcore_py under the <a href="https://github.com/meshcore-dev">meshcore-dev umbrella</a> alongside the meshcore firmware, meshcore.js, the configurator and the flasher. Version 1.1 was released in July 2025 and brought <em>sensor node support</em> and <em>binary requests</em>. 1.2 followed in October with channel management and traces. Both were minor evolutions from 1.0.</p>
+
+<h3 id="version-13">Version 1.3</h3>
+
+<p>The big release of that period was 1.3, which was introduced in November 2025 (and was maintained until February 2026). This version introduced lots of features. Some like <em>node discovery</em> and <em>scope</em> support were introduced to support new features from the firmware. But there were also important evolutions in the core functionalities such as the support for <em>rxlog</em>, which paved the way to <em>channel_echoes</em>. The <code class="language-plaintext highlighter-rouge">apply_to</code> command was also introduced in this release to let the user apply a command to a group of nodes responding to the same filter (you can for instance delete all nodes that have not been seen for 30 days).</p>
+
+<h3 id="and-until-16">And until 1.6</h3>
+
+<p>After version 1.3, there were not many features. 1.4 introduced a <em>repeater mode</em> to manage repeaters directly from the serial port. 1.5 landed after a big refactoring due to the introduction of <em>multibytes</em>.</p>
+
+<p>If you’ve followed along, not much has happened until August 2026. In fact the tool has been quite stable, and because of changes in personal life I did not touch the code much, only following the firmware’s natural evolution.</p>
+
+<h2 id="and-meshcore-cli-got-out-of-the-shell">And meshcore-cli got out of the shell</h2>
+
+<p>The objectives of meshcore-cli have always been to be a modular toolbox for interacting with your nodes from a computer:</p>
+
+<ul>
+  <li>interactive debugging</li>
+  <li>advanced scripting (in your shell scripts, using JSON output from commands)</li>
+  <li>access to distant companions using ssh</li>
+  <li>a client for power users</li>
+</ul>
+
+<p>These objectives are served by two backends:</p>
+
+<ul>
+  <li><em>meshcore_py</em> to access companions</li>
+  <li><em>serial communication</em> with repeaters.</li>
+</ul>
+
+<p>There are also two frontends:</p>
+
+<ul>
+  <li>the shell (as commands can be passed through the command line)</li>
+  <li>the <em>interactive mode</em> using prompt_toolkit</li>
+</ul>
+
+<p>These two frontends work mainly with the <em>meshcore_py</em> backend, repeater mode uses its own frontend also based on <em>prompt_toolkit</em>.</p>
+
+<p>Until 1.6 these two frontends lived in different worlds.</p>
+
+<h3 id="the-need-to-bring-the-shell-into-the-interactive-mode">The need to bring the shell into the interactive mode</h3>
+
+<p>JSON output was really interesting with the shell frontend, where output can be redirected to for instance <code class="language-plaintext highlighter-rouge">jq</code> scripts. In the following example, I just get the <code class="language-plaintext highlighter-rouge">.bat</code> field from a <code class="language-plaintext highlighter-rouge">req_status</code> command performed on a repeater (one with <code class="language-plaintext highlighter-rouge">fcb5</code> prefix).</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/shell_redir_bat.png" /></p>
+
+<p>With the introduction of <em>rxlog</em>, I wondered how the continuous stream of data could be put to use. You can always connect in shell mode and wait for events, but it monopolizes the node. I could have introduced filtering mechanisms to meshcore-cli but was looking for something more generic. Why not bring the shell into the interactive mode?</p>
+
+<p>Until then, I was considering these kinds of features for version 2. But I was still not ready for it and finally decided to do the necessary refactor. This has been the focus of the 1.6 branch.</p>
+
+<h3 id="redirections-and-pipes">Redirections and pipes</h3>
+
+<p>The first idea was to let the user redirect the output of a command either to a file or to a shell command through pipes.</p>
+
+<p>It works by prefixing the command line with the redirection operator, which can be <code class="language-plaintext highlighter-rouge">&gt; file</code> to redirect to a new file, <code class="language-plaintext highlighter-rouge">&gt;&gt; file</code> to append to a file or <code class="language-plaintext highlighter-rouge">| cmd</code> to pipe through a shell command. The following example is the equivalent of the shell redirection of the previous paragraph (note that quotes are sometimes necessary).</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/mccli_redir_bat.png" /></p>
+
+<p>With some custom scripts, it is even possible to achieve more complex output, for example using sixels. The next capture shows how one can use the <code class="language-plaintext highlighter-rouge">contact_markers.sh</code> script from the <a href="https://github.com/meshcore-dev/meshcore-cli/tree/main/scripts">scripts directory</a> of the meshcore-cli distribution to display local contacts on a map. The script uses as input the result of the two commands <code class="language-plaintext highlighter-rouge">get coords</code> and <code class="language-plaintext highlighter-rouge">.lc</code> (where the dot forces JSON output for the command). The <code class="language-plaintext highlighter-rouge">|</code> symbol here is used to concatenate the result of both commands in one unique stream. The script uses the <a href="https://github.com/fdlamotte/coords2img">coords2img</a> tool.</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/node_map.png" /></p>
+
+<p>You sometimes want to inject the result of an external program in a meshcore-cli command. It can be for constructing custom messages, setting the value of some parameters or adding contacts or channels. This can be done using the input pipe <code class="language-plaintext highlighter-rouge">&lt;param| cmd</code>, where the output of <em>cmd</em> is substituted for <code class="language-plaintext highlighter-rouge">{param}</code> (several params can be retrieved, separated with commas).</p>
+
+<p>In the following session, a <code class="language-plaintext highlighter-rouge">parsechan.sh</code> script has been used to feed <code class="language-plaintext highlighter-rouge">add_channel</code> with the name and key provided through a QR code.</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/add_qr_chan.png" /></p>
+
+<p>The <code class="language-plaintext highlighter-rouge">parsechan.sh</code> shell script just gets channel name and key from the URL produced by the <code class="language-plaintext highlighter-rouge">zbarcam</code> command (the content of the script could have been included inline by using <code class="language-plaintext highlighter-rouge">sh -c</code>).</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+zbarcam <span class="nt">-1</span> <span class="nt">--raw</span> | <span class="nb">awk</span> <span class="nt">-F</span><span class="s1">'[?&amp;=]'</span> <span class="s1">'{print $3, $5}'</span>
+</code></pre></div></div>
+
+<p>Multiple <em>input_pipes</em> can be used together and be combined with an <em>output_pipe</em> to redirect the output of the meshcore-cli command to an external script.</p>
+
+<h3 id="aliases">Aliases</h3>
+
+<p>The commands you type into the CLI can quickly get complicated, can’t they? Moreover, one objective of the introduction of redirection was to expand possibilities, not to add complexity. Hence the idea of aliases.</p>
+
+<p>To keep things simple, an alias stands for the whole line of CLI input. They are defined using the <code class="language-plaintext highlighter-rouge">alias</code> command and are called using the <code class="language-plaintext highlighter-rouge">@</code> prefix (only from the start of a line). The following example shows the creation of an alias for the <code class="language-plaintext highlighter-rouge">|'jq .bat' rs</code> command introduced previously (note that the <code class="language-plaintext highlighter-rouge">alias</code> command must be prefixed with <code class="language-plaintext highlighter-rouge">/</code> in the context of a contact).</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/bat_alias_creation.png" /></p>
+
+<p>The same <code class="language-plaintext highlighter-rouge">bat</code> alias can then be removed by redefining it with an empty string as shown in the following screenshot:</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/bat_alias_deletion.png" /></p>
+
+<p>Saving aliases can be done by redirecting the <code class="language-plaintext highlighter-rouge">aliases</code> command to a file. To restore them, you can use <code class="language-plaintext highlighter-rouge">aliases_load</code>, which takes a file as a parameter as shown in the following example, where the alias has been saved, removed and restored.</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/alias_save_and_restore.png" /></p>
+
+<p>We could define an <code class="language-plaintext highlighter-rouge">@aliases_save</code> alias, and we could use alias parameters to let the user specify the file name. This is done using <code class="language-plaintext highlighter-rouge">{n}</code> substitution (where <code class="language-plaintext highlighter-rouge">n</code> is the parameter number). So <code class="language-plaintext highlighter-rouge">alias aliases_save '&gt; {0} /aliases'</code> defines the alias and can then be called using <code class="language-plaintext highlighter-rouge">@aliases_save /tmp/aliases.json</code>.</p>
+
+<p>Another feature of the alias definition is that it can take into account the context from which it is called (the contact we’re in). In the previous definition of <code class="language-plaintext highlighter-rouge">@bat</code> we assumed that the alias would be recalled from a contact and when called from outside it would fail lamentably. <code class="language-plaintext highlighter-rouge">{c}</code> stands for the current contact, when called from within one. From the root it is replaced by the first argument instead, which shifts <code class="language-plaintext highlighter-rouge">{0}</code> to the second one. This is illustrated in the following example, where <code class="language-plaintext highlighter-rouge">@bat</code> won’t work at root unless the context substitution is used:</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/bat_alias_context.png" /></p>
+
+<h3 id="handlers">Handlers</h3>
+
+<p>Redirection introduced a way to interface meshcore-cli commands with external tools to benefit from their capabilities. But it did not really solve our issue with <code class="language-plaintext highlighter-rouge">rxlog</code> handling, mainly because it arrives in the background, with no command to deal with it. That is the job of handlers.</p>
+
+<p>Handlers are a mechanism to process any incoming event by attaching a shell command to it. The output of the shell command will then be displayed on the terminal (or redirected wherever the shell command wants). Handlers can be defined for <em>rxlog</em>, <em>msgs</em>, <em>chan_data</em> and more recently <em>telemetry</em>. A handler is defined using the <code class="language-plaintext highlighter-rouge">handler_attach</code> command, which returns the handle number, which can later be passed to <code class="language-plaintext highlighter-rouge">handler_detach</code>.</p>
+
+<p>The following screenshot shows a session where a handler has been created to deal with push telemetry. It will simply show the incoming data using <code class="language-plaintext highlighter-rouge">jq</code> to colorize the output in a compact manner (the <code class="language-plaintext highlighter-rouge">--unbuffered</code> option is needed here or jq holds back its output until it feels like flushing).</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/telemetry_handler.png" /></p>
+
+<p>The result of a <code class="language-plaintext highlighter-rouge">handlers</code> command has also been pretty-printed through <code class="language-plaintext highlighter-rouge">jq</code>. It shows that our telemetry handler has been created and gives information about it. After detaching the handler, the same command shows that there are no more handlers on this session.</p>
+
+<p>Push telemetry is a very good case for the handlers mechanism. It has been introduced for sensors in firmware 1.18 and extended to repeaters in 1.19. Push telemetry has been announced <a href="https://blog.meshcore.io/2026/09/14/sensor-intro">here</a> and documented <a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/payloads.md#subscribe-to-telemetry-push---sensor-nodes">here</a>. It has been recently added to meshcore-cli. Let’s show our handler running on this feature on the following capture, where we subscribe to changes in a repeater’s voltage (with a 0.5V threshold):</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/telemetry_subscription.png" /></p>
+
+<p>The second parameter of <code class="language-plaintext highlighter-rouge">sub_telemetry</code> (first when calling it from a contact) is the duration of the subscription, and it can’t exceed one hour, meaning we need to find a way to renew it regularly.</p>
+
+<h3 id="timers">Timers</h3>
+
+<p>That’s where <code class="language-plaintext highlighter-rouge">timers</code> come to the rescue. They’ve been introduced for that use case, but we’ll see they have some interesting properties. As with handlers and aliases, there is a <code class="language-plaintext highlighter-rouge">timer</code> command to create the timer, a <code class="language-plaintext highlighter-rouge">timer_cancel</code> to cancel it, while <code class="language-plaintext highlighter-rouge">timers</code> lists current timers.</p>
+
+<p>In the case of <code class="language-plaintext highlighter-rouge">sub_telemetry</code>, we can set up a timer by issuing <code class="language-plaintext highlighter-rouge">timer -x -cSDQ_Heroes_R 20m 'sub_telemetry 1h 1:voltage:0.5'</code>, where the <code class="language-plaintext highlighter-rouge">-x</code> parameter asks for an immediate execution, the <code class="language-plaintext highlighter-rouge">-c</code> parameter tells that the command should be run in the context of a given contact (by default it uses the current context), <code class="language-plaintext highlighter-rouge">20m</code> is the period and the command is the last parameter.</p>
+
+<p>Timers can be used to ask for a given number of executions for a command. For instance, if I want to do 10 traces to a repeater, I can use <code class="language-plaintext highlighter-rouge">-n10 -f</code> to perform the operation 10 times and inform me of the end of the timer.</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/10/timer_trace.png" /></p>
+
+<p>You can also delay the execution of a command, for instance issuing <code class="language-plaintext highlighter-rouge">timer -cFdlWatch -n1 10 "time's up"</code> will delay sending the message to the watch (no need for a timer on the watch ;)).</p>
+
+<p>Timers can also be used from the shell. Just keep in mind that they are cancelled as soon as the program terminates, so you’ll have to use the <code class="language-plaintext highlighter-rouge">sleep</code> or <code class="language-plaintext highlighter-rouge">wait_key</code> command to delay termination. Timers have limitations too: for instance, they can’t tell if a command failed, so they can’t do any error management (retrying for example). Fixing that would need a profound change in the way commands are executed to better handle errors.</p>
+
+<h2 id="so-what-about-meshcore-cli-20">So what about meshcore-cli 2.0?</h2>
+
+<p>In my previous blog post I introduced the necessity of a rewrite in favour of a 2.0 version. And this blog post has presented the latest features of the v1 family, which were originally planned for v2.</p>
+
+<p>These features mainly add ways to extend the functionalities of meshcore-cli, by leveraging the power of external tools (<code class="language-plaintext highlighter-rouge">jq</code> for JSON processing, <code class="language-plaintext highlighter-rouge">mepo</code> for mapping, <code class="language-plaintext highlighter-rouge">sixel</code> for displaying maps, <code class="language-plaintext highlighter-rouge">zbarcam</code> for QR code processing…) and integrating their use as new commands using aliases.</p>
+
+<p>While writing them, I really felt the limits of the current approach (that comes from the way the software was written, by incrementally adding functionalities) and I don’t want to rework the 6k lines in a single Python file (which was a design decision to have something that can be easily copied to another machine).</p>
+
+<p>Next time I need this kind of extension (or when they start to feel limited), I think I’ll get back on the drawing board and design a simple kernel and start building features upon it. It will probably live next to current v1 for some time before reaching feature parity, but I really think this is becoming necessary.</p>
+
+<p>In the meantime:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pipx <span class="nb">install </span>meshcore-cli
+meshcore-cli <span class="nt">-S</span>
+</code></pre></div></div>
+
+    </div>
+
+    
+
+<div class="print:hidden">
+
+    
+    
+
+    
+
+    <div class="border-b border-gray-200 dark:border-gray-600 my-4"></div>
+
+    
+
+
+<div class="flex space-x-1 mb-2 print:hidden">
+
+    <!-- share to twitter -->
+    <a target="_blank" href="https://twitter.com/intent/tweet?text=Meshcore-cli: Out of the shell, the odyssey continues https://blog.meshcore.io/2026/12/10/meshcore-cli" title="Share on Twitter" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-twitter focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-twitter">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+        </svg>
+        <span>Tweet</span>
+    </a>
+
+    <!-- share to facebook -->
+    <a target="_blank" href="https://www.facebook.com/sharer.php?title=Meshcore-cli: Out of the shell, the odyssey continues&u=https://blog.meshcore.io/2026/12/10/meshcore-cli" title="Share on Facebook" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-facebook focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-facebook">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+        <span>Share</span>
+    </a>
+
+    <!-- share to reddit -->
+    <a target="_blank" href="https://reddit.com/submit?title=Meshcore-cli: Out of the shell, the odyssey continues&url=https://blog.meshcore.io/2026/12/10/meshcore-cli" title="Share on Reddit" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-reddit focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-reddit">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/>
+        </svg>
+        <span>Share</span>
+    </a>
+
+</div>
+
+
+    
+    <div class="flex space-x-1 mb-2">
+        <span>Posted in:</span>
+        
+        <a href="/categories/#Tools" class="underline underline-offset-2 text-gray-700 decoration-gray-300 hover:decoration-gray-500">Tools</a>
+        
+        
+    </div>
+    
+
+    
+    <div class="flex flex-wrap">
+        
+        <div class="mb-2 mr-1">
+            <a href="/tags/#CLI, Tools" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                </svg>
+                CLI, Tools
+            </a>
+        </div>
+        
+    </div>
+    
+
+</div>
+
+    <div class="print:hidden">
+
+    <div class="border-b border-gray-200 dark:border-gray-600 my-4"></div>
+
+    <!-- giscus comments -->
+    <script src="https://giscus.app/client.js"
+            data-repo="meshcore-dev/blog.meshcore.io"
+            data-repo-id="R_kgDORxkdng"
+            data-category="Announcements"
+            data-category-id="DIC_kwDORxkdns4C5Xt4"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="preferred_color_scheme"
+            data-lang="en"
+            crossorigin="anonymous"
+            async>
+    </script>
+
+</div>
+
+</div>
+
+      <footer class="print:hidden bg-[#030712] py-8 px-6 border-t border-gray-800">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+        <div class="text-center md:text-left">
+            <a href="https://meshcore.io">
+                <img src="/assets/images/meshcore.svg" alt="MeshCore" class="h-5 mb-4 mx-auto md:mx-0 opacity-75">
+            </a>
+            <div class="text-[11px] text-gray-500 font-extrabold uppercase tracking-widest leading-loose">
+                <div>🇳🇿 App made in New Zealand</div>
+                <div>🇦🇺 Firmware made in Australia</div>
+            </div>
+        </div>
+        <div class="flex flex-col">
+            <div class="flex gap-8 text-gray-500 text-sm font-semibold uppercase tracking-tighter">
+                <a href="https://meshcore.io" class="hover:text-white transition">Home</a>
+                <a href="https://blog.meshcore.io" class="hover:text-white transition">Blog</a>
+                <a href="https://docs.meshcore.io" target="_blank" class="hover:text-white transition">Docs</a>
+                <a href="https://flasher.meshcore.io" target="_blank" class="hover:text-white transition">Flasher</a>
+                <a href="https://map.meshcore.io" target="_blank" class="hover:text-white transition">Map</a>
+                <a href="https://merch.meshcore.io" target="_blank" class="hover:text-white transition">Merch</a>
+            </div>
+            <div class="mt-4 mx-auto flex gap-4 text-gray-500 text-2xl">
+                <a href="https://facebook.com/groups/meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-facebook text-2xl"></i>
+                </a>
+                <a href="https://reddit.com/r/meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-reddit text-2xl"></i>
+                </a>
+                <a href="https://meshcore.gg" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-discord text-2xl"></i>
+                </a>
+                <a href="https://mastodon.social/@meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-mastodon text-2xl"></i>
+                </a>
+                <a href="https://x.com/mesh_core" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-x-twitter text-2xl"></i>
+                </a>
+            </div>
+        </div>
+        <p class="text-[11px] text-gray-500 font-extrabold">&copy; 2026 Liam Cottle & Scott Powell</p>
+    </div>
+</footer>
+
+    </div>
+  </div>
+</div>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JRW3QH54CP"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-JRW3QH54CP');
+</script>
+
+<!-- tooltips -->
+<script src="https://unpkg.com/@popperjs/core@2"></script>
+<script src="https://unpkg.com/tippy.js@6"></script>
+<script type="text/javascript">
+    tippy('[data-toggle="tooltip"]', {
+        content(element) {
+            return element.getAttribute('data-title');
+        },
+    });
+</script>
+
+<!-- theme -->
+<script type="text/javascript">
+
+    var themeToggleButton = document.getElementById('theme-toggle');
+    var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+    function useLightTheme() {
+        document.documentElement.classList.remove('dark');
+        themeToggleDarkIcon.classList.remove('hidden');
+        themeToggleLightIcon.classList.add('hidden');
+        localStorage.setItem('theme', 'light');
+    }
+
+    function useDarkTheme() {
+        document.documentElement.classList.add('dark');
+        themeToggleDarkIcon.classList.add('hidden');
+        themeToggleLightIcon.classList.remove('hidden');
+        localStorage.setItem('theme', 'dark');
+    }
+
+    function toggleTheme() {
+        if(prefersDarkTheme()){
+            useLightTheme();
+        } else {
+            useDarkTheme();
+        }
+    }
+
+    // toggle theme on click
+    themeToggleButton.addEventListener('click', function() {
+        toggleTheme();
+    });
+
+    // set preferred theme (after page loads to update button state)
+    if(prefersDarkTheme()){
+        useDarkTheme();
+    } else {
+        useLightTheme();
+    }
+
+    /* we want to force light theme when printing */
+
+    var didChangeThemeForPrint = false;
+
+    window.onbeforeprint = function() {
+        if(prefersDarkTheme()){
+            didChangeThemeForPrint = true;
+            useLightTheme();
+        }
+    };
+
+    window.onafterprint = function() {
+        if(didChangeThemeForPrint){
+            useDarkTheme();
+            didChangeThemeForPrint = false;
+        }
+    };
+
+</script>
+
+</body>
+</html>
