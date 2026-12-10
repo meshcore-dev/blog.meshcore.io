@@ -54,9 +54,9 @@ authors:
     avatar: "assets/images/authors/kasvoton.png"
     donate_url: "https://buymeacoffee.com/kasvoton"
   fdlamotte:
-    name: "??"
+    name: "FDLamotte"
     title: "developer"
-    avatar: "assets/images/default-avatar.png"
+    avatar: "assets/images/authors/fdlamotte.webp"
 
 # social links
 discord_url: "https://discord.gg/APQSQZNV7t"
