@@ -8,7 +8,8 @@ author: fdlamotte
 categories:
   - Tools
 tags:
-  - CLI, Tools
+  - CLI
+  - Tools
 ---
 
 The meshcore-cli project started [when I proposed a script](https://github.com/meshcore-dev/MeshCore/issues/9) to explore the companion radio protocol as Scott introduced it in late January 2025.

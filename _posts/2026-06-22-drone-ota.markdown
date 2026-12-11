@@ -8,7 +8,8 @@ author: recrof
 categories:
   - Firmware
 tags:
-  - Guide, Drone
+  - Guide
+  - Drone
 ---
 
 _OTA Updating hard to reach nRF52 based repeaters with a drone_

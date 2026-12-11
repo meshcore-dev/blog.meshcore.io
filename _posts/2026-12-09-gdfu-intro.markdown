@@ -8,7 +8,8 @@ author: kasvoton
 categories:
   - Firmware
 tags:
-  - OTA, GFSK
+  - OTA
+  - GFSK
 ---
 
 
