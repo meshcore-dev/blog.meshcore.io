@@ -17,10 +17,10 @@
     {% include share.html %}
 
     {% if categories.size > 0 %}
-    <div class="flex space-x-1 mb-2">
+    <div class="flex space-x-1 mb-2 text-black dark:text-white">
         <span>Posted in:</span>
         {% for category in categories %}
-        <a href="{{site.baseurl}}/categories/#{{category|slugize}}" class="underline underline-offset-2 text-gray-700 decoration-gray-300 hover:decoration-gray-500">{{category}}</a>
+        <a href="{{site.baseurl}}/categories/#{{category|slugize}}" class="link">{{category}}</a>
         {% unless forloop.last %}
         <span>,</span>
         {% endunless %}
