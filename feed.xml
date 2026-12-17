@@ -1,4 +1,54 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="3.9.2">Jekyll</generator><link href="https://blog.meshcore.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://blog.meshcore.io/" rel="alternate" type="text/html" /><updated>2026-12-11T07:13:14+00:00</updated><id>https://blog.meshcore.io/feed.xml</id><title type="html">MeshCore Blog</title><subtitle>Posts from the MeshCore Developers</subtitle><entry><title type="html">Meshcore-cli: Out of the shell, the odyssey continues</title><link href="https://blog.meshcore.io/2026/12/10/meshcore-cli" rel="alternate" type="text/html" title="Meshcore-cli: Out of the shell, the odyssey continues" /><published>2026-12-10T00:00:00+00:00</published><updated>2026-12-10T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/12/10/meshcore-cli</id><content type="html" xml:base="https://blog.meshcore.io/2026/12/10/meshcore-cli">&lt;p&gt;The meshcore-cli project started &lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/issues/9&quot;&gt;when I proposed a script&lt;/a&gt; to explore the companion radio protocol as Scott introduced it in late January 2025.&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" ><generator uri="https://jekyllrb.com/" version="3.9.2">Jekyll</generator><link href="https://blog.meshcore.io/feed.xml" rel="self" type="application/atom+xml" /><link href="https://blog.meshcore.io/" rel="alternate" type="text/html" /><updated>2026-12-17T03:27:00+00:00</updated><id>https://blog.meshcore.io/feed.xml</id><title type="html">MeshCore Blog</title><subtitle>Posts from the MeshCore Developers</subtitle><entry><title type="html">How does MeshCore find new routes</title><link href="https://blog.meshcore.io/2026/12/16/route-finding" rel="alternate" type="text/html" title="How does MeshCore find new routes" /><published>2026-12-16T00:00:00+00:00</published><updated>2026-12-16T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/12/16/route-finding</id><content type="html" xml:base="https://blog.meshcore.io/2026/12/16/route-finding">&lt;p&gt;&lt;a href=&quot;https://meshcore.io/&quot;&gt;MeshCore&lt;/a&gt; uses LoRa radios to exchange messages without an Internet connection. A &lt;strong&gt;companion&lt;/strong&gt; is the radio you use to send and receive messages. A &lt;strong&gt;repeater&lt;/strong&gt; extends coverage by relaying packets between radios beyond each other’s direct range.&lt;/p&gt;
+
+&lt;p&gt;Suppose you use a &lt;a href=&quot;https://www.seeedstudio.com/SenseCAP-MeshTracker-X1-for-Meshcore-p-7047.html&quot;&gt;MeshTracker X1&lt;/a&gt; to message a contact beyond direct range. Two repeaters, A and B, can reach both of you. Your last direct message reached your contact through A, and your X1 saved that route. If A goes offline, how does MeshCore find its way through B? This article will help you further understand MeshCore’s information strategy by explaining how this is implemented.&lt;/p&gt;
+
+&lt;h2 id=&quot;what-does-the-x1-remember-about-a-contact&quot;&gt;What Does the X1 Remember About a Contact?&lt;/h2&gt;
+
+&lt;p&gt;A MeshCore companion device, like X1, will store &lt;strong&gt;contacts’ public key&lt;/strong&gt; and &lt;strong&gt;outgoing  path&lt;/strong&gt;. Contact’s &lt;strong&gt;public key&lt;/strong&gt; lets the radios establish a shared secret for encrypted messages.  The two radios can exchange public keys through signed announcements called &lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md#24-q-what-is-an-advert-in-meshcore&quot;&gt;adverts&lt;/a&gt;. A zero-hop advert reaches nearby radios directly. A flood advert can travel farther through repeaters. The &lt;strong&gt;outgoing path&lt;/strong&gt; tells the X1 which repeaters to use. If A disappears, only the path needs updating.&lt;/p&gt;
+
+&lt;p&gt;&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/12/16/image.png&quot; /&gt;&lt;/p&gt;
+
+&lt;p&gt;An advert arriving through A will tell how that announcement reached you. Your next DM travels in the opposite direction and uses your own outgoing path. Once both radios have saved each other’s contact details, they can discover a new path without exchanging adverts again.&lt;/p&gt;
+
+&lt;p&gt;&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/12/16/image%202.png&quot; /&gt;&lt;/p&gt;
+
+&lt;h2 id=&quot;when-can-repeater-b-forward-the-message&quot;&gt;When Can Repeater B Forward the Message?&lt;/h2&gt;
+
+&lt;p&gt;With a &lt;strong&gt;saved path&lt;/strong&gt;, the packet carries a list of repeaters to use, in order. Each matching repeater removes its entry and forwards the packet. If A is the only entry, B can hear the transmission but has no instruction to relay it. Repeating that same attempt still leaves B out.&lt;/p&gt;
+
+&lt;p&gt;With a &lt;strong&gt;flood&lt;/strong&gt;, the path starts empty. Each eligible repeater adds its identifier as it forwards the packet. A copy arriving through B now carries a record of that hop. The receiver can use that record to tell the sender which way the message travelled.&lt;/p&gt;
+
+&lt;p&gt;Public and private channels also use flooding. A flooded DM stays encrypted for one recipient, so B can relay it without reading the text.&lt;/p&gt;
+
+&lt;h2 id=&quot;how-does-the-x1-learn-a-new-path-after-a-goes-offline&quot;&gt;How Does the X1 Learn a New Path After A Goes Offline?&lt;/h2&gt;
+
+&lt;p&gt;When A falls down, the next DM still follows the saved path through A. When the app times out waiting for a delivery acknowledgement, it knows only that delivery is unconfirmed. The message may have been lost on the way out, or the reply may have been lost on the way back.&lt;/p&gt;
+
+&lt;p&gt;&lt;img alt=&quot;&quot; class=&quot;mx-auto&quot; src=&quot;/assets/images/2026/12/16/image%201.png&quot; /&gt;&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;1. The app retries the message.&lt;/strong&gt; A retry through A can succeed if the interruption was brief. If direct attempts run out and flood retries are enabled, the app can send the encrypted DM itself as a flood. The number of attempts depends on the app version and message settings. The X1 can now reach the recipient through any eligible path, including B.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;2. The recipient reports the path that worked.&lt;/strong&gt; B appends its identifier and forwards the DM. The recipient copies the recorded path into a delivery report, includes the ACK and sends that report back as a separate flood. Even if another repeater carries the report back, it still describes the original journey from the X1 through B to the recipient. That distinction matters when a link works better in one direction than the other.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;3. The X1 saves B for the next DM.&lt;/strong&gt; The chat firmware copies the reported path into the contact’s outgoing-path field and checks the ACK against the pending message. The ACK confirms receipt by the remote radio. The path tells the X1 where to send the next DM. If the report is lost, the recipient may already see the text while the sender has neither confirmation nor the new route.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;What should I do if my DM stays unconfirmed?&lt;/strong&gt;&lt;/p&gt;
+
+&lt;p&gt;1. Let the current retries finish. Check the app’s message settings to see whether it allows flood attempts. Sending several copies while retries are running adds traffic and makes the results harder to interpret.&lt;/p&gt;
+
+&lt;p&gt;2. If the contact still shows the old route through A, use &lt;strong&gt;Reset Path&lt;/strong&gt; for that contact. This marks the outgoing path as unknown and keeps the public key. Send one short test DM and wait for its ACK.&lt;/p&gt;
+
+&lt;p&gt;3. If the test succeeds, check the contact’s outgoing path again. A newly saved path through B shows how the test reached the recipient. Send a second DM normally to check whether the X1 can reuse that path.&lt;/p&gt;
+
+&lt;p&gt;4. If the flood also fails, check that the other radio is on and within reach of the mesh. If you can check B’s configuration, look at its flood scope and hop limits. A repeater can hear a packet and still decline to forward it.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;My contact received the DM. Why does my app still show it as unconfirmed?&lt;/strong&gt;&lt;/p&gt;
+
+&lt;p&gt;Ask your contact to reply with the time or a few words from the message. If they can identify it, the outward trip succeeded. A missing ACK then points to the return report or its processing. A successful reply gives you a fresh example of traffic in the reverse direction, even if the earlier report was lost.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;Should I set B manually if I can hear its adverts?&lt;/strong&gt;&lt;/p&gt;
+
+&lt;p&gt;Hearing B establishes that its signal reaches you. The other half of the route is still untested. If you know B can reach both radios, try it as a manual path and check for an ACK. Otherwise, a flood lets the network reveal a working path. If A was the only link, communication can resume when A returns, another route becomes available or the two companions move within direct range.&lt;/p&gt;</content><author><name>seeedstudio</name></author><category term="Guides" /><category term="Routes" /><summary type="html">MeshCore uses LoRa radios to exchange messages without an Internet connection. A companion is the radio you use to send and receive messages. A repeater extends coverage by relaying packets between radios beyond each other’s direct range.</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/2026/12/16/image%202.png" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/2026/12/16/image%202.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">Meshcore-cli: Out of the shell, the odyssey continues</title><link href="https://blog.meshcore.io/2026/12/10/meshcore-cli" rel="alternate" type="text/html" title="Meshcore-cli: Out of the shell, the odyssey continues" /><published>2026-12-10T00:00:00+00:00</published><updated>2026-12-10T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/12/10/meshcore-cli</id><content type="html" xml:base="https://blog.meshcore.io/2026/12/10/meshcore-cli">&lt;p&gt;The meshcore-cli project started &lt;a href=&quot;https://github.com/meshcore-dev/MeshCore/issues/9&quot;&gt;when I proposed a script&lt;/a&gt; to explore the companion radio protocol as Scott introduced it in late January 2025.&lt;/p&gt;
 
 &lt;p&gt;In my previous &lt;a href=&quot;https://digitalsober.wordpress.com/2025/05/29/the-odyssey-of-meshcore-cli/&quot;&gt;blog post&lt;/a&gt;, written for version 1.0, I presented the tool and how it evolved from a shell command to a full meshcore client with a command line interface.&lt;/p&gt;
 
@@ -1447,79 +1497,4 @@ done in the &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;h
 
 &lt;p&gt;This should be fairly straight-forward to adapt to whatever your sensor node
 wants to do. Just return &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;true&lt;/code&gt; to indicate the command was intercepted and
-handled, and place the CLI response  in the &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;reply&lt;/code&gt; buffer (which is sent to command sender node).&lt;/p&gt;</content><author><name>scottpowell</name></author><summary type="html">The MeshCore sensor node type is much harder to get going with as we don’t pre-build variants with each release, like we do with repeater, companion and room server, so it requires some developer knowledge.</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/2026/09/14/sensor_mesh.jpg" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/2026/09/14/sensor_mesh.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry><title type="html">The KISS Modem</title><link href="https://blog.meshcore.io/2026/08/27/kiss-modem-intro" rel="alternate" type="text/html" title="The KISS Modem" /><published>2026-08-27T00:00:00+00:00</published><updated>2026-08-27T00:00:00+00:00</updated><id>https://blog.meshcore.io/2026/08/27/kiss-modem-intro</id><content type="html" xml:base="https://blog.meshcore.io/2026/08/27/kiss-modem-intro">&lt;p&gt;What the KISS Modem firmware role is, what it isn’t, and who it’s for.&lt;/p&gt;
-
-&lt;p&gt;&lt;img src=&quot;/assets/images/2026/08/27/kiss-modem-hero.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
-
-&lt;p&gt;Since v1.16.0 the flasher has had a KISS Modem role for most boards (the role picker calls it “KISS Radio Modem”), and going by the questions on Discord the name confuses people. So, a quick rundown.&lt;/p&gt;
-
-&lt;p&gt;It’s the same MeshCore firmware and the same radio underneath. What changes is how you talk to the board: instead of the app, you open a serial port and speak KISS, an old and very simple protocol that amateur radio packet modems (TNCs) have used for decades. The radio stays on the board. Everything that decides what to send, and what to do with whatever comes back, runs on the computer at the other end of the cable. What you end up with is closer to a LoRa dongle for MeshCore than a node in its own right.&lt;/p&gt;
-
-&lt;p&gt;&lt;img src=&quot;/assets/images/2026/08/27/kiss-modem-brains.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
-
-&lt;h2 id=&quot;who-its-for&quot;&gt;Who it’s for&lt;/h2&gt;
-
-&lt;p&gt;Most people don’t need it. If you want to message from your phone, companion firmware plus the app is where to start.&lt;/p&gt;
-
-&lt;p&gt;The KISS Modem is for people building gateways or services on a proper computer. OpenHop (formerly pyMC) is the obvious example and can use a KISS Modem as its radio.&lt;/p&gt;
-
-&lt;p&gt;It doesn’t have to be a proper computer though. I have a Commodore 64 chatting on the mesh through one, over the user port at 600 baud, which is about all the stock KERNAL serial routines can keep up with. The C64 builds the packets and draws the screen, the modem does the LoRa and the AES.&lt;/p&gt;
-
-&lt;p&gt;&lt;img src=&quot;/assets/images/2026/08/27/mc64-waiting-for-modem.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
-
-&lt;p&gt;It’s also handy if you want to poke at MeshCore packets from a laptop in whatever language you like, without flashing custom firmware for every idea. (The companion firmware can hand you raw packets too, and since 1.16 send them, but here you get the whole radio with nothing in the way.)&lt;/p&gt;
-
-&lt;h2 id=&quot;what-is-kiss&quot;&gt;What is KISS?&lt;/h2&gt;
-
-&lt;p&gt;Keep It Simple, Stupid. It’s the framing amateur packet radio has used between a computer and a TNC since the 80s. MeshCore didn’t invent it, it borrowed it because it’s simple and there are libraries for it in every language.&lt;/p&gt;
-
-&lt;p&gt;The way I think of it: KISS is the envelope, the MeshCore packet is the letter inside.&lt;/p&gt;
-
-&lt;p&gt;&lt;img src=&quot;/assets/images/2026/08/27/kiss-envelope.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
-
-&lt;p&gt;A C0 byte on each end, a type byte, and the packet in between. That’s why the protocol doc says any KISS client (Direwolf, APRSdroid and so on) can drive the modem: they’ll happily push raw frames out through the radio. It doesn’t get them onto the mesh though. They can open the envelope, but what’s inside means nothing to them, and the mesh won’t make anything of what they send either.&lt;/p&gt;
-
-&lt;p&gt;On top of plain KISS the firmware adds the MeshCore extras (radio settings, signal reports, battery, crypto) through a standard KISS command that plain clients ignore.&lt;/p&gt;
-
-&lt;h2 id=&quot;what-the-board-does&quot;&gt;What the board does&lt;/h2&gt;
-
-&lt;p&gt;Quite a lot, it just doesn’t do any of the mesh logic. It sends and receives raw MeshCore packets over LoRa. Received packets come up the serial link exactly as they came off the air, each with a signal report (RSSI and SNR) attached, and your software decides what to do with them.&lt;/p&gt;
-
-&lt;p&gt;The host sets the radio up: frequency, bandwidth, spreading factor, coding rate and transmit power. You can also ask the board for its battery voltage, the noise floor, packet counters and whatever sensors it has, and it can estimate how long a packet would take on air at the current settings. The protocol doc has the full list.&lt;/p&gt;
-
-&lt;p&gt;None of the radio settings survive a reboot. Apart from the board’s key pair nothing is saved, so your software sets the radio up each time it connects.&lt;/p&gt;
-
-&lt;p&gt;It listens before it transmits so it won’t talk over other traffic, and it takes one packet at a time: it tells you when a packet has gone out and refuses a second one until then.&lt;/p&gt;
-
-&lt;p&gt;The board has its own key pair, generated on first boot and stored in flash. The private key can’t be read out, so if you want the board’s identity on the mesh you ask the board to sign and do key exchanges for you. It can also encrypt, decrypt and verify with keys you hand it. Or you skip all of that. The board sends whatever bytes you give it and doesn’t check them, so a host that keeps its own key pair builds valid packets without ever touching the board’s crypto. OpenHop does it that way. The C64 goes the other way entirely, it hasn’t got the horsepower for AES so it hands every message to the modem to encrypt or decrypt.&lt;/p&gt;
-
-&lt;p&gt;What it leaves out: routing, repeating, chat, room server. All of that lives on the host side.&lt;/p&gt;
-
-&lt;h2 id=&quot;flashing-it&quot;&gt;Flashing it&lt;/h2&gt;
-
-&lt;p&gt;Flashing is the same as any other role.&lt;/p&gt;
-
-&lt;ol&gt;
-  &lt;li&gt;Head to &lt;a href=&quot;https://flasher.meshcore.io&quot;&gt;flasher.meshcore.io&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;Pick your board&lt;/li&gt;
-  &lt;li&gt;Choose the KISS Radio Modem role&lt;/li&gt;
-  &lt;li&gt;Flash it&lt;/li&gt;
-  &lt;li&gt;Open the board’s serial port at 115200 baud, 8N1, from software that speaks MeshCore&lt;/li&gt;
-&lt;/ol&gt;
-
-&lt;p&gt;&lt;img src=&quot;/assets/images/2026/08/27/flasher-kiss-role.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
-
-&lt;p&gt;Step 5 is where the real work lives. On nearly every board that serial port is the USB one. There is a compile-time option (&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;KISS_UART_RX&lt;/code&gt; and &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;KISS_UART_TX&lt;/code&gt;) to move that onto bare UART pins if you want to wire the board straight to a Pi header, but you’ll need to build the firmware yourself for that.&lt;/p&gt;
-
-&lt;p&gt;If you’d rather not write the serial side yourself, OpenHop already has it. If you do want to roll your own, the &lt;a href=&quot;https://docs.meshcore.io/kiss_modem_protocol&quot;&gt;KISS Modem protocol&lt;/a&gt; doc covers the serial side and the &lt;a href=&quot;https://docs.meshcore.io/packet_format&quot;&gt;packet format&lt;/a&gt; page covers what goes inside the frames.&lt;/p&gt;
-
-&lt;h2 id=&quot;where-to-start&quot;&gt;Where to start&lt;/h2&gt;
-
-&lt;ul&gt;
-  &lt;li&gt;Flasher: &lt;a href=&quot;https://flasher.meshcore.io&quot;&gt;https://flasher.meshcore.io&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;Protocol doc: &lt;a href=&quot;https://docs.meshcore.io/kiss_modem_protocol&quot;&gt;https://docs.meshcore.io/kiss_modem_protocol&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;Packet format: &lt;a href=&quot;https://docs.meshcore.io/packet_format&quot;&gt;https://docs.meshcore.io/packet_format&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;OpenHop: &lt;a href=&quot;https://github.com/openhop-dev/openhop_repeater&quot;&gt;https://github.com/openhop-dev/openhop_repeater&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;If you get something running on it, post it on the &lt;a href=&quot;https://meshcore.gg&quot;&gt;Discord&lt;/a&gt;, I’d like to see what people wire it into.&lt;/p&gt;</content><author><name>viezevingertjes</name></author><category term="Firmware" /><category term="KISS" /><summary type="html">What the KISS Modem firmware role is, what it isn’t, and who it’s for.</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/2026/08/27/kiss-modem-hero.png" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/2026/08/27/kiss-modem-hero.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>
+handled, and place the CLI response  in the &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;reply&lt;/code&gt; buffer (which is sent to command sender node).&lt;/p&gt;</content><author><name>scottpowell</name></author><summary type="html">The MeshCore sensor node type is much harder to get going with as we don’t pre-build variants with each release, like we do with repeater, companion and room server, so it requires some developer knowledge.</summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.meshcore.io/assets/images/2026/09/14/sensor_mesh.jpg" /><media:content medium="image" url="https://blog.meshcore.io/assets/images/2026/09/14/sensor_mesh.jpg" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>

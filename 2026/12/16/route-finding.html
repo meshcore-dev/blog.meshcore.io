@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head prefix="og:http://ogp.me/ns#">
+  
+  
+  
+  
+
+  <meta charset="UTF-8"/>
+  <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="alternate" type="application/atom+xml" title="MeshCore Blog" href="https://blog.meshcore.io/feed.xml"/>
+
+  <!-- styles -->
+  
+  <link rel="stylesheet" href="/assets/css/main.css?v=1797478020">
+  <link rel="stylesheet" href="/assets/css/syntax.css?v=1797478020">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Primary Meta Tags -->
+  <title>How does MeshCore find new routes - MeshCore Blog</title>
+  <meta name="title" content="How does MeshCore find new routes - MeshCore Blog">
+  <meta name="description" content="How Does MeshCore Find a New Route When a Repeater Goes Offline?">
+
+  <!-- Favicons -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon/favicon-180x180.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon/favicon-32x32.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blog.meshcore.io/2026/12/16/route-finding">
+  <meta property="og:title" content="How does MeshCore find new routes - MeshCore Blog">
+  <meta property="og:description" content="How Does MeshCore Find a New Route When a Repeater Goes Offline?">
+  <meta property="og:image" content="https://blog.meshcore.io/assets/images/2026/12/16/image%202.png">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://blog.meshcore.io/2026/12/16/route-finding">
+  <meta property="twitter:title" content="How does MeshCore find new routes - MeshCore Blog">
+  <meta property="twitter:description" content="How Does MeshCore Find a New Route When a Repeater Goes Offline?">
+  <meta property="twitter:image" content="https://blog.meshcore.io/assets/images/2026/12/16/image%202.png">
+
+  <!-- social accounts -->
+  <link rel="me" href="https://mastodon.social/@meshcore"/>
+
+  <!-- theme -->
+  <script>
+
+    function prefersDarkTheme() {
+      return localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+
+    // set preferred theme (before page loads to avoid flicker)
+    if(prefersDarkTheme()){
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+  </script>
+
+</head>
+
+<body class="bg-theme">
+<div class="flex">
+  <div class="mx-auto w-full flex">
+    <div class="w-full">
+      <!-- navigation -->
+<nav class="print:hidden sticky top-0 z-50 bg-nav px-6 py-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+        <!-- logo -->
+        <a href="/">
+            <img src="/assets/images/meshcore.svg" alt="MeshCore" class="w-auto h-5">
+        </a>
+
+        <!-- links -->
+        <div class="hidden md:flex space-x-8 text-xs font-medium uppercase tracking-widest text-gray-400">
+            <a href="https://meshcore.io" class="hover:text-white transition">Home</a>
+            <a href="https://blog.meshcore.io" class="hover:text-white transition">Blog</a>
+            <a href="https://docs.meshcore.io" target="_blank" class="hover:text-white transition">Docs</a>
+            <a href="https://flasher.meshcore.io" target="_blank" class="hover:text-white transition">Flasher</a>
+            <a href="https://map.meshcore.io" target="_blank" class="hover:text-white transition">Map</a>
+            <a href="https://merch.meshcore.io" target="_blank" class="hover:text-white transition">Merch</a>
+        </div>
+
+        <!-- blog theme -->
+        <div class="flex space-x-2 print:hidden">
+
+            <button id="theme-toggle" type="button" class="text-gray-400 hover:text-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+                <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+
+            <a href="/feed.xml" class="text-orange-600 hover:text-orange-500 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 5c7.18 0 13 5.82 13 13M6 11a7 7 0 017 7m-6 0a1 1 0 11-2 0 1 1 0 012 0z" />
+                </svg>
+                <span class="hidden sm:block ml-2">Atom Feed</span>
+            </a>
+
+        </div>
+
+    </div>
+</nav>
+      <div class="max-w-3xl mx-auto p-6">
+    
+    <div class="flex items-center mb-4 font-medium">
+        <div class="mr-2">
+            <img class="w-11 h-11 rounded-full shadow border dark:border-gray-700" src="/assets/images/authors/seeedstudio.png"/>
+        </div>
+        <div>
+            <h2 class="text-md font-semibold">Seeed Studio</h2>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Manufacturer</div>
+        </div>
+    </div>
+    
+    <h2 class="text-2xl font-bold mb-1">How does MeshCore find new routes</h2>
+    <div class="flex mb-4 items-center text-sm font-medium text-gray-500 dark:text-gray-400">
+
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z" />
+            </svg>
+            <div class="ml-1">December 16, 2026</div>
+        </div>
+
+        
+        <div class="mx-2">•</div>
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="ml-1">6 minute read</div>
+        </div>
+        
+
+    </div>
+
+    <div class="post mt-4">
+        <p><a href="https://meshcore.io/">MeshCore</a> uses LoRa radios to exchange messages without an Internet connection. A <strong>companion</strong> is the radio you use to send and receive messages. A <strong>repeater</strong> extends coverage by relaying packets between radios beyond each other’s direct range.</p>
+
+<p>Suppose you use a <a href="https://www.seeedstudio.com/SenseCAP-MeshTracker-X1-for-Meshcore-p-7047.html">MeshTracker X1</a> to message a contact beyond direct range. Two repeaters, A and B, can reach both of you. Your last direct message reached your contact through A, and your X1 saved that route. If A goes offline, how does MeshCore find its way through B? This article will help you further understand MeshCore’s information strategy by explaining how this is implemented.</p>
+
+<h2 id="what-does-the-x1-remember-about-a-contact">What Does the X1 Remember About a Contact?</h2>
+
+<p>A MeshCore companion device, like X1, will store <strong>contacts’ public key</strong> and <strong>outgoing  path</strong>. Contact’s <strong>public key</strong> lets the radios establish a shared secret for encrypted messages.  The two radios can exchange public keys through signed announcements called <a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md#24-q-what-is-an-advert-in-meshcore">adverts</a>. A zero-hop advert reaches nearby radios directly. A flood advert can travel farther through repeaters. The <strong>outgoing path</strong> tells the X1 which repeaters to use. If A disappears, only the path needs updating.</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/16/image.png" /></p>
+
+<p>An advert arriving through A will tell how that announcement reached you. Your next DM travels in the opposite direction and uses your own outgoing path. Once both radios have saved each other’s contact details, they can discover a new path without exchanging adverts again.</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/16/image%202.png" /></p>
+
+<h2 id="when-can-repeater-b-forward-the-message">When Can Repeater B Forward the Message?</h2>
+
+<p>With a <strong>saved path</strong>, the packet carries a list of repeaters to use, in order. Each matching repeater removes its entry and forwards the packet. If A is the only entry, B can hear the transmission but has no instruction to relay it. Repeating that same attempt still leaves B out.</p>
+
+<p>With a <strong>flood</strong>, the path starts empty. Each eligible repeater adds its identifier as it forwards the packet. A copy arriving through B now carries a record of that hop. The receiver can use that record to tell the sender which way the message travelled.</p>
+
+<p>Public and private channels also use flooding. A flooded DM stays encrypted for one recipient, so B can relay it without reading the text.</p>
+
+<h2 id="how-does-the-x1-learn-a-new-path-after-a-goes-offline">How Does the X1 Learn a New Path After A Goes Offline?</h2>
+
+<p>When A falls down, the next DM still follows the saved path through A. When the app times out waiting for a delivery acknowledgement, it knows only that delivery is unconfirmed. The message may have been lost on the way out, or the reply may have been lost on the way back.</p>
+
+<p><img alt="" class="mx-auto" src="/assets/images/2026/12/16/image%201.png" /></p>
+
+<p><strong>1. The app retries the message.</strong> A retry through A can succeed if the interruption was brief. If direct attempts run out and flood retries are enabled, the app can send the encrypted DM itself as a flood. The number of attempts depends on the app version and message settings. The X1 can now reach the recipient through any eligible path, including B.</p>
+
+<p><strong>2. The recipient reports the path that worked.</strong> B appends its identifier and forwards the DM. The recipient copies the recorded path into a delivery report, includes the ACK and sends that report back as a separate flood. Even if another repeater carries the report back, it still describes the original journey from the X1 through B to the recipient. That distinction matters when a link works better in one direction than the other.</p>
+
+<p><strong>3. The X1 saves B for the next DM.</strong> The chat firmware copies the reported path into the contact’s outgoing-path field and checks the ACK against the pending message. The ACK confirms receipt by the remote radio. The path tells the X1 where to send the next DM. If the report is lost, the recipient may already see the text while the sender has neither confirmation nor the new route.</p>
+
+<p><strong>What should I do if my DM stays unconfirmed?</strong></p>
+
+<p>1. Let the current retries finish. Check the app’s message settings to see whether it allows flood attempts. Sending several copies while retries are running adds traffic and makes the results harder to interpret.</p>
+
+<p>2. If the contact still shows the old route through A, use <strong>Reset Path</strong> for that contact. This marks the outgoing path as unknown and keeps the public key. Send one short test DM and wait for its ACK.</p>
+
+<p>3. If the test succeeds, check the contact’s outgoing path again. A newly saved path through B shows how the test reached the recipient. Send a second DM normally to check whether the X1 can reuse that path.</p>
+
+<p>4. If the flood also fails, check that the other radio is on and within reach of the mesh. If you can check B’s configuration, look at its flood scope and hop limits. A repeater can hear a packet and still decline to forward it.</p>
+
+<p><strong>My contact received the DM. Why does my app still show it as unconfirmed?</strong></p>
+
+<p>Ask your contact to reply with the time or a few words from the message. If they can identify it, the outward trip succeeded. A missing ACK then points to the return report or its processing. A successful reply gives you a fresh example of traffic in the reverse direction, even if the earlier report was lost.</p>
+
+<p><strong>Should I set B manually if I can hear its adverts?</strong></p>
+
+<p>Hearing B establishes that its signal reaches you. The other half of the route is still untested. If you know B can reach both radios, try it as a manual path and check for an ACK. Otherwise, a flood lets the network reveal a working path. If A was the only link, communication can resume when A returns, another route becomes available or the two companions move within direct range.</p>
+
+
+    </div>
+
+    
+
+<div class="print:hidden">
+
+    
+    
+
+    
+
+    <div class="border-b border-gray-200 dark:border-gray-600 my-4"></div>
+
+    
+
+
+<div class="flex space-x-1 mb-2 print:hidden">
+
+    <!-- share to twitter -->
+    <a target="_blank" href="https://twitter.com/intent/tweet?text=How does MeshCore find new routes https://blog.meshcore.io/2026/12/16/route-finding" title="Share on Twitter" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-twitter focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-twitter">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+        </svg>
+        <span>Tweet</span>
+    </a>
+
+    <!-- share to facebook -->
+    <a target="_blank" href="https://www.facebook.com/sharer.php?title=How does MeshCore find new routes&u=https://blog.meshcore.io/2026/12/16/route-finding" title="Share on Facebook" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-facebook focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-facebook">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+        <span>Share</span>
+    </a>
+
+    <!-- share to reddit -->
+    <a target="_blank" href="https://reddit.com/submit?title=How does MeshCore find new routes&url=https://blog.meshcore.io/2026/12/16/route-finding" title="Share on Reddit" class="inline-flex items-center px-2 py-1 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-reddit focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-reddit">
+        <svg role="img" class="w-4 h-4 mr-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="currentColor" d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/>
+        </svg>
+        <span>Share</span>
+    </a>
+
+</div>
+
+
+    
+    <div class="flex space-x-1 mb-2 text-black dark:text-white">
+        <span>Posted in:</span>
+        
+        <a href="/categories/#Guides" class="link">Guides</a>
+        
+        
+    </div>
+    
+
+    
+    <div class="flex flex-wrap">
+        
+        <div class="mb-2 mr-1">
+            <a href="/tags/#Routes" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-3 w-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                </svg>
+                Routes
+            </a>
+        </div>
+        
+    </div>
+    
+
+</div>
+
+    <div class="print:hidden">
+
+    <div class="border-b border-gray-200 dark:border-gray-600 my-4"></div>
+
+    <!-- giscus comments -->
+    <script src="https://giscus.app/client.js"
+            data-repo="meshcore-dev/blog.meshcore.io"
+            data-repo-id="R_kgDORxkdng"
+            data-category="Announcements"
+            data-category-id="DIC_kwDORxkdns4C5Xt4"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="preferred_color_scheme"
+            data-lang="en"
+            crossorigin="anonymous"
+            async>
+    </script>
+
+</div>
+
+</div>
+
+      <footer class="print:hidden bg-[#030712] py-8 px-6 border-t border-gray-800">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+        <div class="text-center md:text-left">
+            <a href="https://meshcore.io">
+                <img src="/assets/images/meshcore.svg" alt="MeshCore" class="h-5 mb-4 mx-auto md:mx-0 opacity-75">
+            </a>
+            <div class="text-[11px] text-gray-500 font-extrabold uppercase tracking-widest leading-loose">
+                <div>🇳🇿 App made in New Zealand</div>
+                <div>🇦🇺 Firmware made in Australia</div>
+            </div>
+        </div>
+        <div class="flex flex-col">
+            <div class="flex gap-8 text-gray-500 text-sm font-semibold uppercase tracking-tighter">
+                <a href="https://meshcore.io" class="hover:text-white transition">Home</a>
+                <a href="https://blog.meshcore.io" class="hover:text-white transition">Blog</a>
+                <a href="https://docs.meshcore.io" target="_blank" class="hover:text-white transition">Docs</a>
+                <a href="https://flasher.meshcore.io" target="_blank" class="hover:text-white transition">Flasher</a>
+                <a href="https://map.meshcore.io" target="_blank" class="hover:text-white transition">Map</a>
+                <a href="https://merch.meshcore.io" target="_blank" class="hover:text-white transition">Merch</a>
+            </div>
+            <div class="mt-4 mx-auto flex gap-4 text-gray-500 text-2xl">
+                <a href="https://facebook.com/groups/meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-facebook text-2xl"></i>
+                </a>
+                <a href="https://reddit.com/r/meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-reddit text-2xl"></i>
+                </a>
+                <a href="https://meshcore.gg" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-discord text-2xl"></i>
+                </a>
+                <a href="https://mastodon.social/@meshcore" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-mastodon text-2xl"></i>
+                </a>
+                <a href="https://x.com/mesh_core" target="_blank" class="hover:text-white transition">
+                    <i class="fab fa-x-twitter text-2xl"></i>
+                </a>
+            </div>
+        </div>
+        <p class="text-[11px] text-gray-500 font-extrabold">&copy; 2026 Liam Cottle & Scott Powell</p>
+    </div>
+</footer>
+
+    </div>
+  </div>
+</div>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JRW3QH54CP"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-JRW3QH54CP');
+</script>
+
+<!-- tooltips -->
+<script src="https://unpkg.com/@popperjs/core@2"></script>
+<script src="https://unpkg.com/tippy.js@6"></script>
+<script type="text/javascript">
+    tippy('[data-toggle="tooltip"]', {
+        content(element) {
+            return element.getAttribute('data-title');
+        },
+    });
+</script>
+
+<!-- theme -->
+<script type="text/javascript">
+
+    var themeToggleButton = document.getElementById('theme-toggle');
+    var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+    function useLightTheme() {
+        document.documentElement.classList.remove('dark');
+        themeToggleDarkIcon.classList.remove('hidden');
+        themeToggleLightIcon.classList.add('hidden');
+        localStorage.setItem('theme', 'light');
+    }
+
+    function useDarkTheme() {
+        document.documentElement.classList.add('dark');
+        themeToggleDarkIcon.classList.add('hidden');
+        themeToggleLightIcon.classList.remove('hidden');
+        localStorage.setItem('theme', 'dark');
+    }
+
+    function toggleTheme() {
+        if(prefersDarkTheme()){
+            useLightTheme();
+        } else {
+            useDarkTheme();
+        }
+    }
+
+    // toggle theme on click
+    themeToggleButton.addEventListener('click', function() {
+        toggleTheme();
+    });
+
+    // set preferred theme (after page loads to update button state)
+    if(prefersDarkTheme()){
+        useDarkTheme();
+    } else {
+        useLightTheme();
+    }
+
+    /* we want to force light theme when printing */
+
+    var didChangeThemeForPrint = false;
+
+    window.onbeforeprint = function() {
+        if(prefersDarkTheme()){
+            didChangeThemeForPrint = true;
+            useLightTheme();
+        }
+    };
+
+    window.onafterprint = function() {
+        if(didChangeThemeForPrint){
+            useDarkTheme();
+            didChangeThemeForPrint = false;
+        }
+    };
+
+</script>
+
+</body>
+</html>
